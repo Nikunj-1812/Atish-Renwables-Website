@@ -3,6 +3,28 @@ export const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
   '/api';
 
+export const resolveAssetUrl = (url = '') => {
+  const value = String(url || '').trim();
+  if (!value) return '';
+  if (
+    value.startsWith('http://') ||
+    value.startsWith('https://') ||
+    value.startsWith('blob:') ||
+    value.startsWith('data:')
+  ) {
+    return value;
+  }
+  if (value.startsWith('/uploads/') && API_BASE_URL.startsWith('http')) {
+    try {
+      const origin = new URL(API_BASE_URL).origin;
+      return `${origin}${value}`;
+    } catch {
+      return value;
+    }
+  }
+  return value;
+};
+
 export const LEAD_STATUS_OPTIONS = [
   { value: 'new', label: 'New' },
   { value: 'in_progress', label: 'In Progress' },

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Edit3, ExternalLink, Plus, Trash2, X } from 'lucide-react';
+import { Edit3, ExternalLink, Plus, Trash2, User, X } from 'lucide-react';
 import AdminLayout from '../layout/AdminLayout';
 import { SkeletonCardsGrid } from '../components/Skeleton';
 import ConfirmModal from '../components/ConfirmModal';
 import ImageDropzone from '../components/ImageDropzone';
+import { resolveAssetUrl } from '../config/constants';
 import { api } from '../services/api';
 
 const isSafeHttpUrl = (value) => {
@@ -37,6 +38,7 @@ export default function TeamPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalError, setModalError] = useState('');
   const [previewUrl, setPreviewUrl] = useState('');
+  const [brokenImages, setBrokenImages] = useState({});
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const objectUrlRef = useRef('');
@@ -58,6 +60,7 @@ export default function TeamPage() {
     try {
       const data = await api.getTeam();
       setMembers(data.teamMembers || []);
+      setBrokenImages({});
     } catch (err) {
       setError(err.message || 'Failed to load team members.');
     } finally {
@@ -216,7 +219,18 @@ export default function TeamPage() {
           {sortedMembers.map((member) => (
             <article key={member._id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
               <div className="grid place-items-center bg-slate-50 p-5">
-                <img src={member.imageUrl} alt={member.name} className="h-40 w-40 rounded-2xl object-cover" loading="lazy" />
+                {member.imageUrl && !brokenImages[member._id] ? (
+                  <img
+                    src={resolveAssetUrl(member.imageUrl)}
+                    alt={member.name}
+                    className="h-40 w-40 rounded-2xl object-cover shadow-sm"
+                    onError={() => setBrokenImages((prev) => ({ ...prev, [member._id]: true }))}
+                  />
+                ) : (
+                  <div className="grid h-40 w-40 place-items-center rounded-2xl border border-dashed border-slate-200 bg-white text-slate-400">
+                    <User size={36} aria-hidden="true" />
+                  </div>
+                )}
               </div>
               <div className="grid gap-3 p-5">
                 <div className="flex items-start justify-between gap-2">
@@ -291,7 +305,14 @@ export default function TeamPage() {
               {modalError ? <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700">{modalError}</p> : null}
               <div className="grid gap-4">
                 <div>
-                  <ImageDropzone previewUrl={previewUrl} uploading={uploading} progress={uploadProgress} onFileSelect={handleImageSelect} />
+                  <ImageDropzone
+                    previewUrl={previewUrl}
+                    uploading={uploading}
+                    progress={uploadProgress}
+                    onFileSelect={handleImageSelect}
+                    aspect="square"
+                    label="team photo"
+                  />
                 </div>
 
                 <label className="grid gap-1 text-sm font-medium text-slate-700">

@@ -4,58 +4,65 @@ import AdminLayout from '../layout/AdminLayout';
 import { SkeletonCardsGrid } from '../components/Skeleton';
 import ConfirmModal from '../components/ConfirmModal';
 import ImageDropzone from '../components/ImageDropzone';
+import { resolveAssetUrl } from '../config/constants';
 import { api } from '../services/api';
 
 const initialForm = {
-  projectName: '',
-  imageUrl: '',
-  location: '',
-  city: '',
-  district: '',
-  category: 'industrial',
-  systemSizeKw: '',
-  description: '',
-  caseStudy: '',
+  projectName: "",
+  imageUrl: "",
+  location: "",
+  city: "",
+  district: "",
+  category: "industrial",
+  systemSizeKw: "",
+  description: "",
+  caseStudy: "",
   isMegaProject: false,
 };
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [form, setForm] = useState(initialForm);
-  const [editingId, setEditingId] = useState('');
+  const [editingId, setEditingId] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
-  const [modalError, setModalError] = useState('');
-  const [previewUrl, setPreviewUrl] = useState('');
+  const [modalError, setModalError] = useState("");
+  const [previewUrl, setPreviewUrl] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
-  const objectUrlRef = useRef('');
+  const objectUrlRef = useRef("");
 
   const revokePreviewObjectUrl = () => {
     if (objectUrlRef.current) {
       URL.revokeObjectURL(objectUrlRef.current);
-      objectUrlRef.current = '';
+      objectUrlRef.current = "";
     }
   };
 
   useEffect(() => () => revokePreviewObjectUrl(), []);
 
-  const featuredProjects = useMemo(() => projects.filter((project) => project.isMegaProject), [projects]);
+  const featuredProjects = useMemo(
+    () => projects.filter((project) => project.isMegaProject),
+    [projects],
+  );
   const featuredProject = featuredProjects[0] || null;
-  const regularProjects = useMemo(() => projects.filter((project) => !project.isMegaProject), [projects]);
+  const regularProjects = useMemo(
+    () => projects.filter((project) => !project.isMegaProject),
+    [projects],
+  );
 
   const fetchProjects = async () => {
     setLoading(true);
-    setError('');
+    setError("");
     try {
       const data = await api.getProjects();
       setProjects(data.projects || []);
     } catch (err) {
-      setError(err.message || 'Failed to load projects.');
+      setError(err.message || "Failed to load projects.");
     } finally {
       setLoading(false);
     }
@@ -67,10 +74,10 @@ export default function ProjectsPage() {
 
   const openCreateModal = () => {
     revokePreviewObjectUrl();
-    setEditingId('');
+    setEditingId("");
     setForm(initialForm);
-    setPreviewUrl('');
-    setModalError('');
+    setPreviewUrl("");
+    setModalError("");
     setModalOpen(true);
   };
 
@@ -78,27 +85,27 @@ export default function ProjectsPage() {
     revokePreviewObjectUrl();
     setEditingId(project._id);
     setForm({
-      projectName: project.projectName || '',
-      imageUrl: project.imageUrl || '',
-      location: project.location || '',
-      city: project.city || '',
-      district: project.district || '',
-      category: project.category || 'industrial',
-      systemSizeKw: project.systemSizeKw ?? '',
-      description: project.description || '',
-      caseStudy: project.caseStudy || '',
+      projectName: project.projectName || "",
+      imageUrl: project.imageUrl || "",
+      location: project.location || "",
+      city: project.city || "",
+      district: project.district || "",
+      category: project.category || "industrial",
+      systemSizeKw: project.systemSizeKw ?? "",
+      description: project.description || "",
+      caseStudy: project.caseStudy || "",
       isMegaProject: Boolean(project.isMegaProject),
     });
-    setPreviewUrl(project.imageUrl || '');
-    setModalError('');
+    setPreviewUrl(project.imageUrl || "");
+    setModalError("");
     setModalOpen(true);
   };
 
   const closeModal = () => {
     revokePreviewObjectUrl();
     setModalOpen(false);
-    setEditingId('');
-    setModalError('');
+    setEditingId("");
+    setModalError("");
     setSaving(false);
     setUploading(false);
     setUploadProgress(0);
@@ -107,10 +114,10 @@ export default function ProjectsPage() {
   useEffect(() => {
     if (!modalOpen) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape' && !saving && !uploading) closeModal();
+      if (e.key === "Escape" && !saving && !uploading) closeModal();
     };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, [modalOpen, saving, uploading]);
 
   const handleImageSelect = async (file) => {
@@ -122,7 +129,7 @@ export default function ProjectsPage() {
     setPreviewUrl(localPreview);
     setUploading(true);
     setUploadProgress(0);
-    setModalError('');
+    setModalError("");
 
     try {
       const uploaded = await api.uploadImage(file, (event) => {
@@ -134,8 +141,8 @@ export default function ProjectsPage() {
       setForm((prev) => ({ ...prev, imageUrl: uploaded.secureUrl }));
       setUploadProgress(100);
     } catch (err) {
-      setModalError(err.message || 'Failed to upload project image.');
-      setPreviewUrl(form.imageUrl || '');
+      setModalError(err.message || "Failed to upload project image.");
+      setPreviewUrl(form.imageUrl || "");
       revokePreviewObjectUrl();
     } finally {
       setUploading(false);
@@ -146,12 +153,12 @@ export default function ProjectsPage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!form.imageUrl) {
-      setModalError('Please upload a project image before saving.');
+      setModalError("Please upload a project image before saving.");
       return;
     }
 
     setSaving(true);
-    setModalError('');
+    setModalError("");
 
     try {
       const payload = {
@@ -168,7 +175,7 @@ export default function ProjectsPage() {
       await fetchProjects();
       closeModal();
     } catch (err) {
-      setModalError(err.message || 'Failed to save project.');
+      setModalError(err.message || "Failed to save project.");
     } finally {
       setSaving(false);
     }
@@ -181,22 +188,27 @@ export default function ProjectsPage() {
   const confirmDelete = async () => {
     if (!deleteTarget?._id) return;
     setDeleting(true);
-    setError('');
+    setError("");
     try {
       await api.deleteProject(deleteTarget._id);
       setDeleteTarget(null);
       await fetchProjects();
     } catch (err) {
-      setError(err.message || 'Failed to delete project.');
+      setError(err.message || "Failed to delete project.");
     } finally {
       setDeleting(false);
     }
   };
 
   return (
-    <AdminLayout title="Projects" subtitle="Manage public case studies and featured installations">
+    <AdminLayout
+      title="Projects"
+      subtitle="Manage public case studies and featured installations"
+    >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">Add, edit, and feature projects without changing the public layout.</p>
+        <p className="text-sm text-slate-500">
+          Add, edit, and feature projects without changing the public layout.
+        </p>
         <button
           type="button"
           onClick={openCreateModal}
@@ -207,7 +219,14 @@ export default function ProjectsPage() {
         </button>
       </div>
 
-      {error ? <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700">{error}</p> : null}
+      {error ? (
+        <p
+          role="alert"
+          className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700"
+        >
+          {error}
+        </p>
+      ) : null}
       {loading ? <SkeletonCardsGrid count={6} /> : null}
 
       {!loading && featuredProjects.length > 0 ? (
@@ -221,25 +240,42 @@ export default function ProjectsPage() {
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
               <div className="grid gap-5 lg:grid-cols-[260px_1fr]">
                 <img
-                  src={featuredProject.imageUrl}
+                  src={resolveAssetUrl(featuredProject.imageUrl)}
                   alt={featuredProject.projectName}
                   className="h-56 w-full rounded-2xl object-cover"
                   loading="lazy"
                 />
                 <div className="grid content-center gap-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">Mega Project</span>
+                    <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
+                      Mega Project
+                    </span>
                     {featuredProject.isDefault && (
-                      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">Default</span>
+                      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                        Default
+                      </span>
                     )}
-                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{featuredProject.category}</span>
-                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">{featuredProject.systemSizeKw} kW</span>
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                      {featuredProject.category}
+                    </span>
+                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                      {featuredProject.systemSizeKw} kW
+                    </span>
                   </div>
-                  <h2 className="text-2xl font-bold text-slate-900">{featuredProject.projectName}</h2>
-                  <p className="text-sm text-slate-500">{featuredProject.location} · {featuredProject.city}, {featuredProject.district}</p>
-                  <p className="text-sm leading-6 text-slate-600">{featuredProject.description}</p>
+                  <h2 className="text-2xl font-bold text-slate-900">
+                    {featuredProject.projectName}
+                  </h2>
+                  <p className="text-sm text-slate-500">
+                    {featuredProject.location} · {featuredProject.city},{" "}
+                    {featuredProject.district}
+                  </p>
+                  <p className="text-sm leading-6 text-slate-600">
+                    {featuredProject.description}
+                  </p>
                   <div className="flex flex-wrap gap-2 text-sm text-slate-500">
-                    <span className="rounded-lg bg-slate-50 px-3 py-2">Case Study: {featuredProject.caseStudy || 'Not Available'}</span>
+                    <span className="rounded-lg bg-slate-50 px-3 py-2">
+                      Case Study: {featuredProject.caseStudy || "Not Available"}
+                    </span>
                   </div>
                   <div className="flex flex-wrap gap-2 pt-2">
                     <button
@@ -265,29 +301,46 @@ export default function ProjectsPage() {
           ) : (
             <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {featuredProjects.map((project) => (
-                <article key={project._id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+                <article
+                  key={project._id}
+                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card"
+                >
                   <div className="relative">
-                    <img src={project.imageUrl} alt={project.projectName} className="h-44 w-full object-cover" loading="lazy" />
+                    <img src={resolveAssetUrl(project.imageUrl)} alt={project.projectName} className="h-44 w-full object-cover" loading="lazy" />
                     <span className="absolute left-3 top-3 rounded-full bg-yellow-50 px-3 py-1 text-xs font-semibold text-yellow-700">Mega Project</span>
                   </div>
                   <div className="grid gap-3 p-5">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="text-lg font-semibold text-slate-900">{project.projectName}</h3>
-                        <p className="mt-1 text-sm text-slate-500">{project.location}</p>
+                        <h3 className="text-lg font-semibold text-slate-900">
+                          {project.projectName}
+                        </h3>
+                        <p className="mt-1 text-sm text-slate-500">
+                          {project.location}
+                        </p>
                       </div>
                       {project.isDefault && (
-                        <span className="flex-shrink-0 rounded-full bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700 whitespace-nowrap">Default</span>
+                        <span className="flex-shrink-0 rounded-full bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700 whitespace-nowrap">
+                          Default
+                        </span>
                       )}
                     </div>
 
                     <div className="flex items-center justify-between text-sm text-slate-500">
-                      <span>{project.city}, {project.district}</span>
-                      <span className="font-semibold text-brand-700">{project.systemSizeKw} kW</span>
+                      <span>
+                        {project.city}, {project.district}
+                      </span>
+                      <span className="font-semibold text-brand-700">
+                        {project.systemSizeKw} kW
+                      </span>
                     </div>
 
-                    <p className="text-sm leading-6 text-slate-600">{project.description}</p>
-                    <p className="text-sm text-slate-500">Case Study: {project.caseStudy || 'Not Available'}</p>
+                    <p className="text-sm leading-6 text-slate-600">
+                      {project.description}
+                    </p>
+                    <p className="text-sm text-slate-500">
+                      Case Study: {project.caseStudy || "Not Available"}
+                    </p>
 
                     <div className="flex flex-wrap gap-2 pt-2">
                       <button
@@ -318,29 +371,46 @@ export default function ProjectsPage() {
       {!loading ? (
         <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {regularProjects.map((project) => (
-            <article key={project._id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+            <article
+              key={project._id}
+              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card"
+            >
               <div className="relative">
-                <img src={project.imageUrl} alt={project.projectName} className="h-44 w-full object-cover" loading="lazy" />
+                <img src={resolveAssetUrl(project.imageUrl)} alt={project.projectName} className="h-44 w-full object-cover" loading="lazy" />
                 <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-700">{project.category}</span>
               </div>
               <div className="grid gap-3 p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-900">{project.projectName}</h3>
-                    <p className="mt-1 text-sm text-slate-500">{project.location}</p>
+                    <h3 className="text-lg font-semibold text-slate-900">
+                      {project.projectName}
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-500">
+                      {project.location}
+                    </p>
                   </div>
                   {project.isDefault && (
-                    <span className="flex-shrink-0 rounded-full bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700 whitespace-nowrap">Default</span>
+                    <span className="flex-shrink-0 rounded-full bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700 whitespace-nowrap">
+                      Default
+                    </span>
                   )}
                 </div>
 
                 <div className="flex items-center justify-between text-sm text-slate-500">
-                  <span>{project.city}, {project.district}</span>
-                  <span className="font-semibold text-brand-700">{project.systemSizeKw} kW</span>
+                  <span>
+                    {project.city}, {project.district}
+                  </span>
+                  <span className="font-semibold text-brand-700">
+                    {project.systemSizeKw} kW
+                  </span>
                 </div>
 
-                <p className="text-sm leading-6 text-slate-600">{project.description}</p>
-                <p className="text-sm text-slate-500">Case Study: {project.caseStudy || 'Not Available'}</p>
+                <p className="text-sm leading-6 text-slate-600">
+                  {project.description}
+                </p>
+                <p className="text-sm text-slate-500">
+                  Case Study: {project.caseStudy || "Not Available"}
+                </p>
 
                 <div className="flex flex-wrap gap-2 pt-2">
                   <button
@@ -370,52 +440,128 @@ export default function ProjectsPage() {
         <div
           className="fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-4"
           onMouseDown={(e) => {
-            if (e.target === e.currentTarget && !saving && !uploading) closeModal();
+            if (e.target === e.currentTarget && !saving && !uploading)
+              closeModal();
           }}
         >
-          <div role="dialog" aria-modal="true" aria-labelledby="project-modal-title" className="w-full max-w-3xl rounded-2xl bg-white shadow-2xl">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-modal-title"
+            className="w-full max-w-3xl rounded-2xl bg-white shadow-2xl"
+          >
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
               <div>
-                <h3 id="project-modal-title" className="text-lg font-semibold text-slate-900">{editingId ? 'Edit Project' : 'Add Project'}</h3>
-                <p className="text-sm text-slate-500">Upload images via drag and drop and save only the secure Cloudinary URL.</p>
+                <h3
+                  id="project-modal-title"
+                  className="text-lg font-semibold text-slate-900"
+                >
+                  {editingId ? "Edit Project" : "Add Project"}
+                </h3>
+                <p className="text-sm text-slate-500">
+                  Upload images via drag and drop and save only the secure
+                  Cloudinary URL.
+                </p>
               </div>
-              <button type="button" onClick={closeModal} aria-label="Close project modal" className="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Close project modal"
+                className="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              >
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="max-h-[80vh] overflow-y-auto p-5">
-              {modalError ? <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700">{modalError}</p> : null}
+            <form
+              onSubmit={handleSubmit}
+              className="max-h-[80vh] overflow-y-auto p-5"
+            >
+              {modalError ? (
+                <p
+                  role="alert"
+                  className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700"
+                >
+                  {modalError}
+                </p>
+              ) : null}
               <div className="grid gap-4 md:grid-cols-2">
                 <label className="grid gap-1 text-sm font-medium text-slate-700 md:col-span-2">
                   Project Name
                   <input
                     value={form.projectName}
-                    onChange={(event) => setForm((prev) => ({ ...prev, projectName: event.target.value }))}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        projectName: event.target.value,
+                      }))
+                    }
                     className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none"
                     required
                   />
                 </label>
 
                 <div className="md:col-span-2">
-                  <ImageDropzone previewUrl={previewUrl} uploading={uploading} progress={uploadProgress} onFileSelect={handleImageSelect} />
+                  <ImageDropzone
+                    previewUrl={previewUrl}
+                    uploading={uploading}
+                    progress={uploadProgress}
+                    onFileSelect={handleImageSelect}
+                  />
                 </div>
 
                 <label className="grid gap-1 text-sm font-medium text-slate-700">
                   Location
-                  <input value={form.location} onChange={(event) => setForm((prev) => ({ ...prev, location: event.target.value }))} className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none" required />
+                  <input
+                    value={form.location}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        location: event.target.value,
+                      }))
+                    }
+                    className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none"
+                    required
+                  />
                 </label>
                 <label className="grid gap-1 text-sm font-medium text-slate-700">
                   City
-                  <input value={form.city} onChange={(event) => setForm((prev) => ({ ...prev, city: event.target.value }))} className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none" required />
+                  <input
+                    value={form.city}
+                    onChange={(event) =>
+                      setForm((prev) => ({ ...prev, city: event.target.value }))
+                    }
+                    className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none"
+                    required
+                  />
                 </label>
                 <label className="grid gap-1 text-sm font-medium text-slate-700">
                   District
-                  <input value={form.district} onChange={(event) => setForm((prev) => ({ ...prev, district: event.target.value }))} className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none" required />
+                  <input
+                    value={form.district}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        district: event.target.value,
+                      }))
+                    }
+                    className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none"
+                    required
+                  />
                 </label>
                 <label className="grid gap-1 text-sm font-medium text-slate-700">
                   Category
-                  <select value={form.category} onChange={(event) => setForm((prev) => ({ ...prev, category: event.target.value }))} className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none" required>
+                  <select
+                    value={form.category}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        category: event.target.value,
+                      }))
+                    }
+                    className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none"
+                    required
+                  >
                     <option value="industrial">Industrial</option>
                     <option value="commercial">Commercial</option>
                     <option value="residential">Residential</option>
@@ -423,30 +569,86 @@ export default function ProjectsPage() {
                 </label>
                 <label className="grid gap-1 text-sm font-medium text-slate-700">
                   System Size (kW)
-                  <input type="number" min="0" step="0.1" value={form.systemSizeKw} onChange={(event) => setForm((prev) => ({ ...prev, systemSizeKw: event.target.value }))} className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none" required />
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.1"
+                    value={form.systemSizeKw}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        systemSizeKw: event.target.value,
+                      }))
+                    }
+                    className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none"
+                    required
+                  />
                 </label>
 
                 <label className="grid gap-1 text-sm font-medium text-slate-700 md:col-span-2">
                   Description
-                  <textarea value={form.description} onChange={(event) => setForm((prev) => ({ ...prev, description: event.target.value }))} rows="4" className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none" required />
+                  <textarea
+                    value={form.description}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        description: event.target.value,
+                      }))
+                    }
+                    rows="4"
+                    className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none"
+                    required
+                  />
                 </label>
                 <label className="grid gap-1 text-sm font-medium text-slate-700 md:col-span-2">
                   Case Study (optional)
-                  <textarea value={form.caseStudy} onChange={(event) => setForm((prev) => ({ ...prev, caseStudy: event.target.value }))} rows="3" className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none" />
+                  <textarea
+                    value={form.caseStudy}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        caseStudy: event.target.value,
+                      }))
+                    }
+                    rows="3"
+                    className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none"
+                  />
                 </label>
 
                 <label className="flex items-center gap-2 text-sm font-medium text-slate-700 md:col-span-2">
-                  <input type="checkbox" checked={form.isMegaProject} onChange={(event) => setForm((prev) => ({ ...prev, isMegaProject: event.target.checked }))} className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                  <input
+                    type="checkbox"
+                    checked={form.isMegaProject}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        isMegaProject: event.target.checked,
+                      }))
+                    }
+                    className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                  />
                   Mega Project / Featured
                 </label>
               </div>
 
               <div className="mt-5 flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
-                <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                >
                   Cancel
                 </button>
-                <button type="submit" disabled={saving || uploading} className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-70">
-                  {saving ? 'Saving...' : editingId ? 'Update Project' : 'Create Project'}
+                <button
+                  type="submit"
+                  disabled={saving || uploading}
+                  className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {saving
+                    ? "Saving..."
+                    : editingId
+                      ? "Update Project"
+                      : "Create Project"}
                 </button>
               </div>
             </form>
@@ -456,7 +658,11 @@ export default function ProjectsPage() {
       <ConfirmModal
         open={Boolean(deleteTarget)}
         title="Delete project"
-        message={deleteTarget ? `Delete "${deleteTarget.projectName}"? This action cannot be undone.` : ''}
+        message={
+          deleteTarget
+            ? `Delete "${deleteTarget.projectName}"? This action cannot be undone.`
+            : ""
+        }
         confirmLabel="Delete Project"
         loading={deleting}
         onConfirm={confirmDelete}

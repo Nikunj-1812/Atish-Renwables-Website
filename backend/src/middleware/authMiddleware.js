@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { ADMIN_COOKIE_NAME, isTokenRevoked } = require('../services/authService');
+const { ADMIN_COOKIE_NAME, isTokenRevoked, stripWrappingQuotes } = require('../services/authService');
 const { sendError } = require('../utils/apiResponse');
 
 const extractCookieToken = (cookieHeader = '') => {
@@ -31,7 +31,7 @@ const protect = (req, res, next) => {
       });
     }
 
-    const jwtSecret = process.env.JWT_SECRET;
+    const jwtSecret = stripWrappingQuotes(process.env.JWT_SECRET);
     if (!jwtSecret) {
       return sendError(res, {
         statusCode: 500,

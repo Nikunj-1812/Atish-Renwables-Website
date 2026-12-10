@@ -36,10 +36,16 @@ const constantTimeEqual = (a, b) => {
   return crypto.timingSafeEqual(bufA, bufB);
 };
 
+const stripWrappingQuotes = (value) =>
+  String(value ?? '')
+    .trim()
+    .replace(/^(['"])(.*)\1$/, '$2')
+    .trim();
+
 const authenticateAdmin = async ({ username, password }) => {
-  const adminUsername = process.env.ADMIN_USERNAME;
-  const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH;
-  const jwtSecret = process.env.JWT_SECRET;
+  const adminUsername = stripWrappingQuotes(process.env.ADMIN_USERNAME);
+  const adminPasswordHash = stripWrappingQuotes(process.env.ADMIN_PASSWORD_HASH);
+  const jwtSecret = stripWrappingQuotes(process.env.JWT_SECRET);
 
   if (!adminUsername || !adminPasswordHash || !jwtSecret) {
     const error = new Error('Authentication environment variables are not configured.');
@@ -73,4 +79,5 @@ module.exports = {
   authenticateAdmin,
   isTokenRevoked,
   revokeToken,
+  stripWrappingQuotes,
 };

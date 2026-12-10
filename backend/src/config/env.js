@@ -6,6 +6,7 @@ const parseAllowedOrigins = (value) => {
     'https://atish-renwables-website.vercel.app',
     'https://atish-renewables-admin.vercel.app',
     'https://atish-renewables-website.vercel.app',
+    'https://atish-renwables-website-5.onrender.com',
   ];
 
   const devDefaults = [
@@ -27,7 +28,7 @@ const parseAllowedOrigins = (value) => {
       ...baseOrigins,
       ...value
         .split(',')
-        .map((origin) => origin.trim().replace(/\/+$/, ''))
+        .map((origin) => origin.trim().replace(/^(['"])(.*)\1$/, '$2').trim().replace(/\/+$/, ''))
         .filter((origin) => origin && origin !== '*'),
     ])
   );

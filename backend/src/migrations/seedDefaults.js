@@ -13,10 +13,7 @@ const seedDefaults = async () => {
   try {
     // Connect to MongoDB
     const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI || 'mongodb://localhost:27017/atish_website';
-    await mongoose.connect(mongoUri, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    await mongoose.connect(mongoUri);
     console.log('✓ Connected to MongoDB');
 
     // Seed Projects

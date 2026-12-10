@@ -5,12 +5,16 @@ const {
   downloadPdfReport,
   emailReport,
 } = require('../controllers/solarCalculatorController');
-const { solarLimiter } = require('../middleware/rateLimiters');
+const {
+  emailReportLimiter,
+  pdfLimiter,
+  solarLimiter,
+} = require('../middleware/rateLimiters');
 
 const router = express.Router();
 
 router.post('/calculate', solarLimiter, calculateSolarEstimate);
-router.get('/download-pdf', downloadPdfReport);
-router.post('/email-report', emailReport);
+router.get('/download-pdf', pdfLimiter, downloadPdfReport);
+router.post('/email-report', emailReportLimiter, emailReport);
 
 module.exports = router;

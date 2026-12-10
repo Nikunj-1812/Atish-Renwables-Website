@@ -1,4 +1,5 @@
 const nodemailer = require('nodemailer');
+const { escapeHtml } = require('../utils/sanitize');
 
 /**
  * Sends a solar estimation report via email with a PDF attachment
@@ -14,11 +15,12 @@ async function sendSolarReportEmail(toEmail, customerData, pdfBuffer) {
   const pass = process.env.SMTP_PASS;
   const fromEmail = process.env.FROM_EMAIL || 'atishrenewables@gmail.com';
 
-  const systemSize = customerData.plantSizeKw.toFixed(1);
-  const netInvestment = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(customerData.netCost);
-  const yearlySavings = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(customerData.yearlySavings);
-  const payback = customerData.paybackPeriodYears.toFixed(1);
-  const roi = customerData.roi.toFixed(1);
+  const systemSize = (Number(customerData.plantSizeKw) || 0).toFixed(1);
+  const netInvestment = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(customerData.netCost) || 0);
+  const yearlySavings = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(customerData.yearlySavings) || 0);
+  const payback = (Number(customerData.paybackPeriodYears) || 0).toFixed(1);
+  const roi = (Number(customerData.roi) || 0).toFixed(1);
+  const safeCustomerName = escapeHtml(customerData.name || 'Valued Customer');
 
   const emailSubject = `Your Solar Savings Assessment Report - ${systemSize} kW Plant | Atish Renewables`;
 
@@ -30,7 +32,7 @@ async function sendSolarReportEmail(toEmail, customerData, pdfBuffer) {
       </div>
 
       <div style="padding: 24px; background-color: #ffffff; border: 1px solid #cfd8dc; border-top: none; border-radius: 0 0 6px 6px;">
-        <p style="font-size: 15px; margin-top: 0;">Dear <strong>${customerData.name || 'Valued Customer'}</strong>,</p>
+        <p style="font-size: 15px; margin-top: 0;">Dear <strong>${safeCustomerName}</strong>,</p>
         
         <p style="font-size: 14px;">Thank you for using the Atish Renewables Solar Calculator. Based on your inputs, we have generated a professional estimation report for your solar power plant. We have attached the complete branded PDF report to this email.</p>
 
@@ -90,11 +92,14 @@ async function sendSolarReportEmail(toEmail, customerData, pdfBuffer) {
     return { success: true, info: 'Simulated dispatch (SMTP environment variables missing)' };
   }
 
-  // Create transporter
+  // Create transporter with explicit timeouts
   const transporter = nodemailer.createTransport({
     host,
     port,
-    secure: port === 465, // true for 465, false for other ports
+    secure: port === 465,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
     auth: {
       user,
       pass,

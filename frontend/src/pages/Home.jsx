@@ -27,7 +27,7 @@ export default function Home() {
       <AboutSection />
       <WhyChooseSection />
       <ProcessSection />
-      <ServicesSection />
+      <ServicesSection showExtras={false} />
     </>
   );
 }

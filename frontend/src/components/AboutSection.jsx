@@ -31,14 +31,14 @@ export default function AboutSection() {
               {aboutHighlights.map((item) => (
                 <motion.div key={item} className="stack-item" variants={staggerItem}>
                   <div className="stack-item__icon">
-                    <CheckCircle2 size={18} />
+                    <CheckCircle2 size={18} aria-hidden="true" />
                   </div>
                   <span>{item}</span>
                 </motion.div>
               ))}
             </motion.div>
 
-            <div style={{ marginTop: 24 }} className="about-cta">
+            <div className="about-cta">
               <Button to="/services" variant="secondary">
                 Learn More
               </Button>

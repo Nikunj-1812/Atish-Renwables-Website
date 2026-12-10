@@ -1,16 +1,21 @@
-import AdminLayout from '../layout/AdminLayout';
+import AdminLayout from "../layout/AdminLayout";
+import { API_BASE_URL } from '../config/constants';
 
 export default function SettingsPage() {
-  const apiBaseUrl =
-    import.meta.env.VITE_ADMIN_API_URL ||
-    import.meta.env.VITE_API_URL ||
-    'https://atish-renwables-website.onrender.com/api';
+  const apiBaseUrl = API_BASE_URL;
 
   return (
-    <AdminLayout title="Settings" subtitle="Environment and panel configuration">
+    <AdminLayout
+      title="Settings"
+      subtitle="Environment and panel configuration"
+    >
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-        <h3 className="text-lg font-semibold text-slate-900">Admin Panel Configuration</h3>
-        <p className="mt-1 text-sm text-slate-500">Review current environment values and status workflow.</p>
+        <h3 className="text-lg font-semibold text-slate-900">
+          Admin Panel Configuration
+        </h3>
+        <p className="mt-1 text-sm text-slate-500">
+          Review current environment values and status workflow.
+        </p>
 
         <div className="mt-4 grid gap-3 text-sm">
           <div className="rounded-xl bg-slate-50 p-3">
@@ -20,7 +25,9 @@ export default function SettingsPage() {
 
           <div className="rounded-xl bg-slate-50 p-3">
             <p className="font-semibold text-slate-700">Lead Status Workflow</p>
-            <p className="mt-1 text-slate-600">New → In Progress → Converted / Rejected</p>
+            <p className="mt-1 text-slate-600">
+              New → In Progress → Converted / Rejected
+            </p>
           </div>
         </div>
       </section>

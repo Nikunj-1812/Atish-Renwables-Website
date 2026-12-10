@@ -1,65 +1,71 @@
-/**
- * API Utility for frontend
- * Centralizes all API calls with error handling and loading states
- */
+import { API_URL } from '../config/siteConfig';
 
-export const API_URL =
-  import.meta.env.VITE_API_URL ||
-  import.meta.env.VITE_ADMIN_API_URL ||
-  'https://atish-renwables-website.onrender.com/api';
+export { API_URL };
 
 /**
- * Generic API call handler with error management
+ * Generic API call handler with timeout, safe JSON parsing, and standardized errors.
  * @param {string} endpoint - API endpoint path
- * @param {object} options - fetch options (method, body, headers, etc.)
- * @returns {Promise<{success: boolean, data: any, error: string|null}>}
+ * @param {object} options - fetch options (method, body, headers, timeoutMs)
+ * @returns {Promise<{success: boolean, data: any, error: string|null, statusCode: number}>}
  */
 export async function apiCall(endpoint, options = {}) {
+  const { timeoutMs = 15000, ...fetchOptions } = options;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
   try {
     const url = `${API_URL}${endpoint}`;
     const headers = {
       'Content-Type': 'application/json',
-      ...options.headers,
+      ...fetchOptions.headers,
     };
 
     const response = await fetch(url, {
-      ...options,
+      ...fetchOptions,
       headers,
+      signal: fetchOptions.signal || controller.signal,
     });
 
-    const data = await response.json();
+    const contentType = response.headers.get('content-type') || '';
+    let data = null;
+
+    if (contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      data = { message: text || (response.ok ? 'OK' : `HTTP ${response.status}`) };
+    }
 
     if (!response.ok) {
       return {
         success: false,
         data: null,
-        error: data.message || 'An error occurred',
+        error: data?.message || `Request failed (${response.status})`,
         statusCode: response.status,
       };
     }
 
     return {
       success: true,
-      data: data.data || data,
+      data: data?.data ?? data,
       error: null,
       statusCode: response.status,
     };
   } catch (error) {
-    console.error('API Error:', error);
+    const isTimeout = error.name === 'AbortError';
     return {
       success: false,
       data: null,
-      error: error.message || 'Network error. Please try again.',
+      error: isTimeout
+        ? 'Request timed out. Please check your connection and try again.'
+        : error.message || 'Network error. Please try again.',
       statusCode: 0,
     };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
-/**
- * Submit contact form to backend
- * @param {object} formData - Contact form data
- * @returns {Promise<{success: boolean, data: any, error: string|null}>}
- */
 export async function submitContactForm(formData) {
   return apiCall('/contact', {
     method: 'POST',
@@ -67,11 +73,6 @@ export async function submitContactForm(formData) {
   });
 }
 
-/**
- * Calculate solar estimate
- * @param {object} payload - {pincode: string, monthlyElectricityBill: number}
- * @returns {Promise<{success: boolean, data: any, error: string|null}>}
- */
 export async function calculateSolarEstimate(payload) {
   return apiCall('/solar/calculate', {
     method: 'POST',
@@ -79,20 +80,15 @@ export async function calculateSolarEstimate(payload) {
   });
 }
 
-/**
- * Send PDF report via email
- * @param {object} payload - Calculation parameters
- * @returns {Promise<{success: boolean, data: any, error: string|null}>}
- */
 export async function emailSolarReport(payload) {
   return apiCall('/solar/email-report', {
     method: 'POST',
     body: JSON.stringify(payload),
+    timeoutMs: 25000,
   });
 }
 
 export async function getProjects() {
-  // Add timestamp to prevent caching
   return apiCall(`/projects?t=${Date.now()}`);
 }
 
@@ -105,6 +101,5 @@ export async function getServices() {
 }
 
 export async function getTeam() {
-  // Add timestamp to prevent caching
   return apiCall(`/team?t=${Date.now()}`);
 }

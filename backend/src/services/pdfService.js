@@ -3,16 +3,34 @@ const fs = require('fs');
 const path = require('path');
 
 /**
- * Formats a number to INR currency representation without decimal places
+ * Formats a number to INR currency representation using WinAnsi-safe ASCII prefix for Helvetica PDF fonts
  * @param {number} value
  * @returns {string}
  */
 function formatINR(value) {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
+  const num = Math.round(Number(value) || 0);
+  return `Rs. ${new Intl.NumberFormat('en-IN', {
     maximumFractionDigits: 0,
-  }).format(value || 0);
+  }).format(num)}`;
+}
+
+/**
+ * Formats compact INR values for PDF chart axis labels
+ * @param {number} value
+ * @returns {string}
+ */
+function formatCompactINR(value) {
+  const num = Number(value) || 0;
+  if (num >= 10000000) {
+    return `Rs. ${(num / 10000000).toFixed(1).replace(/\.0$/, '')}Cr`;
+  }
+  if (num >= 100000) {
+    return `Rs. ${(num / 100000).toFixed(1).replace(/\.0$/, '')}L`;
+  }
+  if (num >= 1000) {
+    return `Rs. ${Math.round(num / 1000)}K`;
+  }
+  return `Rs. ${Math.round(num)}`;
 }
 
 /**
@@ -139,13 +157,13 @@ function generateSolarReportPdf(data, stream) {
   doc.rect(50, fRow3Y, 495, 20).fill('#ffffff');
   doc.fillColor(TEXT_COLOR).font('Helvetica').fontSize(8.5);
   doc.text('Estimated Payback Period', 60, fRow3Y + 6);
-  doc.font('Helvetica-Bold').text(`${data.paybackPeriodYears.toFixed(1)} Years`, 320, fRow3Y + 6);
+  doc.font('Helvetica-Bold').text(`${(Number(data.paybackPeriodYears) || 0).toFixed(1)} Years`, 320, fRow3Y + 6);
 
   const fRow4Y = finTableTop + 80;
   doc.rect(50, fRow4Y, 495, 20).fill(BG_LIGHT);
   doc.fillColor(TEXT_COLOR).font('Helvetica').fontSize(8.5);
   doc.text('System Return on Investment (ROI)', 60, fRow4Y + 6);
-  doc.font('Helvetica-Bold').text(`${data.roi.toFixed(1)}%`, 320, fRow4Y + 6);
+  doc.font('Helvetica-Bold').text(`${(Number(data.roi) || 0).toFixed(1)}%`, 320, fRow4Y + 6);
 
   const fRow5Y = finTableTop + 100;
   doc.rect(50, fRow5Y, 495, 20).fill('#ffffff');
@@ -171,46 +189,83 @@ function generateSolarReportPdf(data, stream) {
   doc.fillColor(PRIMARY_COLOR).font('Helvetica-Bold').fontSize(11).text('3. RETURN ON INVESTMENT PROJECTION (30 YEARS)', 50, 75);
 
   const chartX = 110;
-  const chartY = 100;
-  const chartW = 390;
-  const chartH = 150;
+  const chartY = 102;
+  const chartW = 395;
+  const chartH = 138;
+
   // Draw chart box background
   doc.rect(chartX, chartY, chartW, chartH).fill(BG_LIGHT);
   doc.rect(chartX, chartY, chartW, chartH).strokeColor(BORDER_COLOR).lineWidth(1).stroke();
 
-  // Y-axis gridlines & labels
+  // Safe numeric values
   const years = 30;
-  const maxSav = data.lifetimeSavings;
-  const netCst = data.netCost;
-  const graphMaxVal = Math.max(maxSav, netCst) * 1.1 || 100000;
+  const yearlySav = Math.max(0, Number(data.yearlySavings) || 0);
+  const maxSav = Math.max(0, Number(data.lifetimeSavings) || 0);
+  const netCst = Math.max(0, Number(data.netCost) || 0);
+  const paybackYrs = Number(data.paybackPeriodYears) || 0;
+  const graphMaxVal = Math.max(maxSav, netCst, 1) * 1.15;
 
-  // Gridlines
-  for (let step = 0.25; step <= 0.75; step += 0.25) {
+  const getPdfX = (yr) => chartX + (yr / years) * chartW;
+  const getPdfY = (val) => chartY + chartH - (val / graphMaxVal) * chartH;
+
+  // Y-axis gridlines & labels
+  for (let step = 0; step <= 1; step += 0.25) {
     const yGrid = chartY + chartH - chartH * step;
-    doc.moveTo(chartX, yGrid).lineTo(chartX + chartW, yGrid).strokeColor('#e2e8f0').lineWidth(0.5).stroke();
+    if (step > 0 && step < 1) {
+      doc.moveTo(chartX, yGrid).lineTo(chartX + chartW, yGrid).strokeColor('#e2e8f0').lineWidth(0.5).stroke();
+    }
+    doc.fillColor(MUTED_COLOR).font('Helvetica').fontSize(7).text(
+      formatCompactINR(graphMaxVal * step),
+      50,
+      yGrid - 3.5,
+      { width: chartX - 56, align: 'right' }
+    );
   }
 
-  // Draw payback year vertical line if payback is in range
-  if (data.paybackPeriodYears > 0 && data.paybackPeriodYears <= years) {
-    const paybackX = chartX + (data.paybackPeriodYears / years) * chartW;
-    doc.moveTo(paybackX, chartY).lineTo(paybackX, chartY + chartH).strokeColor('#25d366').lineWidth(1).stroke();
-    doc.fillColor('#12b04a').font('Helvetica-Bold').fontSize(7.5).text('Payback', paybackX - 20, chartY - 12);
+  // Shaded area under savings curve
+  doc.save();
+  doc.fillOpacity(0.12).fillColor(PRIMARY_COLOR);
+  doc.moveTo(getPdfX(0), chartY + chartH);
+  for (let yr = 0; yr <= years; yr++) {
+    doc.lineTo(getPdfX(yr), getPdfY(yearlySav * yr));
   }
+  doc.lineTo(getPdfX(years), chartY + chartH).closePath().fill();
+  doc.restore();
 
   // Plot investment cost line (dashed)
-  const costY = chartY + chartH - (netCst / graphMaxVal) * chartH;
+  const costY = getPdfY(netCst);
+  doc.save();
   doc.moveTo(chartX, costY).lineTo(chartX + chartW, costY).strokeColor('#f59e0b').lineWidth(1.5).dash(4, { space: 3 }).stroke();
-  doc.fillColor('#b45309').font('Helvetica-Bold').fontSize(7.5).text(`Net Cost: ${formatINR(netCst)}`, chartX + 10, costY - 10);
+  doc.restore();
 
-  // Reset line style
-  doc.undash();
+  // Draw payback year vertical marker & break-even dot if payback is in range
+  const hasPayback = paybackYrs > 0 && paybackYrs <= years;
+  if (hasPayback) {
+    const paybackX = getPdfX(paybackYrs);
+    const paybackY = getPdfY(yearlySav * paybackYrs);
+    doc.save();
+    doc.moveTo(paybackX, paybackY).lineTo(paybackX, chartY + chartH).strokeColor('#12b04a').lineWidth(1.2).dash(3, { space: 2 }).stroke();
+    doc.restore();
+
+    doc.circle(paybackX, paybackY, 3.2).fillAndStroke('#12b04a', '#ffffff');
+
+    const labelW = 78;
+    const labelX = Math.min(Math.max(paybackX - labelW / 2, chartX + 4), chartX + chartW - labelW - 4);
+    const labelY = Math.max(chartY + 4, paybackY - 14);
+    doc.fillColor('#12b04a').font('Helvetica-Bold').fontSize(7).text(
+      `Payback (${paybackYrs.toFixed(1)} yrs)`,
+      labelX,
+      labelY,
+      { width: labelW, align: 'center' }
+    );
+  }
 
   // Plot savings line
-  doc.strokeColor(PRIMARY_COLOR).lineWidth(2);
+  doc.save();
+  doc.strokeColor(PRIMARY_COLOR).lineWidth(2).lineCap('round').lineJoin('round');
   for (let yr = 0; yr <= years; yr++) {
-    const yrSavings = data.yearlySavings * yr;
-    const ptX = chartX + (yr / years) * chartW;
-    const ptY = chartY + chartH - (yrSavings / graphMaxVal) * chartH;
+    const ptX = getPdfX(yr);
+    const ptY = getPdfY(yearlySav * yr);
     if (yr === 0) {
       doc.moveTo(ptX, ptY);
     } else {
@@ -218,17 +273,53 @@ function generateSolarReportPdf(data, stream) {
     }
   }
   doc.stroke();
+  doc.restore();
 
-  // Draw chart axes labels
-  doc.fillColor(TEXT_COLOR).font('Helvetica-Bold').fontSize(7.5);
-  doc.text('Year 0', chartX - 10, chartY + chartH + 10);
-  doc.text('Year 6', chartX + chartW * 0.2 - 10, chartY + chartH + 10);
-  doc.text('Year 12', chartX + chartW * 0.4 - 10, chartY + chartH + 10);
-  doc.text('Year 18', chartX + chartW * 0.6 - 10, chartY + chartH + 10);
-  doc.text('Year 24', chartX + chartW * 0.8 - 10, chartY + chartH + 10);
-  doc.text('Year 30', chartX + chartW - 10, chartY + chartH + 10);
+  // X-axis ticks & centered labels
+  for (const yr of [0, 6, 12, 18, 24, 30]) {
+    const tickX = getPdfX(yr);
+    doc.moveTo(tickX, chartY + chartH).lineTo(tickX, chartY + chartH + 3).strokeColor(BORDER_COLOR).lineWidth(1).stroke();
+    doc.fillColor(TEXT_COLOR).font('Helvetica-Bold').fontSize(7).text(
+      `Year ${yr}`,
+      tickX - 22,
+      chartY + chartH + 6,
+      { width: 44, align: 'center' }
+    );
+  }
 
-  doc.fillColor(PRIMARY_COLOR).font('Helvetica-Bold').fontSize(7.5).text(`Lifetime Savings: ${formatINR(maxSav)}`, chartX + chartW - 130, chartY + 15, { align: 'right' });
+  // Clean chart legend below X-axis (centered within 50..545 margins, prevents text collisions)
+  const legendY = chartY + chartH + 22;
+  const legendStartX = 55;
+
+  doc.moveTo(legendStartX, legendY + 4).lineTo(legendStartX + 14, legendY + 4).strokeColor(PRIMARY_COLOR).lineWidth(2).stroke();
+  doc.fillColor(PRIMARY_COLOR).font('Helvetica-Bold').fontSize(7.5).text(
+    `30-Yr Savings: ${formatINR(maxSav)}`,
+    legendStartX + 18,
+    legendY,
+    { width: 160 }
+  );
+
+  const legendCol2X = legendStartX + 182;
+  doc.save();
+  doc.moveTo(legendCol2X, legendY + 4).lineTo(legendCol2X + 14, legendY + 4).strokeColor('#f59e0b').lineWidth(1.5).dash(3, { space: 2 }).stroke();
+  doc.restore();
+  doc.fillColor('#b45309').font('Helvetica-Bold').fontSize(7.5).text(
+    `Net Cost: ${formatINR(netCst)}`,
+    legendCol2X + 18,
+    legendY,
+    { width: 145 }
+  );
+
+  if (hasPayback) {
+    const legendCol3X = legendCol2X + 166;
+    doc.circle(legendCol3X + 4, legendY + 4, 2.8).fill('#12b04a');
+    doc.fillColor('#12b04a').font('Helvetica-Bold').fontSize(7.5).text(
+      `Break-even: ${paybackYrs.toFixed(1)} yrs`,
+      legendCol3X + 12,
+      legendY,
+      { width: 130 }
+    );
+  }
 
   // Section: Environmental Impact
   doc.fillColor(PRIMARY_COLOR).font('Helvetica-Bold').fontSize(11).text('4. ENVIRONMENTAL BENEFIT SUMMARY', 50, 290);
@@ -247,17 +338,18 @@ function generateSolarReportPdf(data, stream) {
   doc.font('Helvetica-Bold').text(`${Math.round(data.treesPlanted).toLocaleString('en-IN')} Trees / Year`, 210, 358);
 
   doc.font('Helvetica').text(`- Carbon Offsetting Metric:`, 65, 374);
-  doc.font('Helvetica-Bold').text(`${data.carbonOffsetTonnes.toFixed(2)} Metric Tonnes / Year`, 210, 374);
+  doc.font('Helvetica-Bold').text(`${(Number(data.carbonOffsetTonnes) || 0).toFixed(2)} Metric Tonnes / Year`, 210, 374);
 
   // Environmental Impact Score block
+  const clampedScore = Math.min(100, Math.max(0, Number(data.environmentalScore) || 0));
   doc.rect(385, 323, 140, 70).fill(PRIMARY_COLOR);
   doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(8.5).text('GREEN IMPACT SCORE', 395, 335);
-  doc.fontSize(22).text(`${data.environmentalScore}`, 395, 350);
+  doc.fontSize(22).text(`${clampedScore}`, 395, 350);
   doc.fontSize(8.5).text('/ 100 points', 442, 362);
   
   // Small progress bar in the score block
   doc.rect(395, 380, 120, 5).fill('#ffffff');
-  doc.rect(395, 380, 1.2 * data.environmentalScore, 5).fill(ACCENT_COLOR);
+  doc.rect(395, 380, 1.2 * clampedScore, 5).fill(ACCENT_COLOR);
 
   // Section: Terms & Signature
   doc.fillColor(PRIMARY_COLOR).font('Helvetica-Bold').fontSize(11).text('5. NEXT STEPS & TERMS', 50, 435);

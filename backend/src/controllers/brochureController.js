@@ -13,7 +13,7 @@ const downloadBrochure = (req, res) => {
   }
 
   return res.download(brochurePath, 'Atish Renewables Brochure.pdf', (error) => {
-    if (error) {
+    if (error && !res.headersSent) {
       return sendError(res, {
         statusCode: 500,
         message: 'Failed to download brochure.',

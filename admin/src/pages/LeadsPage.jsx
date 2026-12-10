@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import AdminLayout from '../layout/AdminLayout';
-import Loader from '../components/Loader';
+import { SkeletonTable } from '../components/Skeleton';
+import ConfirmModal from '../components/ConfirmModal';
 import LeadFilters from '../components/LeadFilters';
 import LeadTable from '../components/LeadTable';
 import Pagination from '../components/Pagination';
@@ -29,6 +30,7 @@ export default function LeadsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [savingLead, setSavingLead] = useState(false);
   const [updatingId, setUpdatingId] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState('');
 
   const query = useMemo(
     () => ({ ...filters, page, limit: 10, sortBy, sortOrder }),
@@ -83,15 +85,16 @@ export default function LeadsPage() {
     }
   };
 
-  const handleDeleteLead = async (id) => {
-    const confirmed = window.confirm('Delete this lead permanently?');
-    if (!confirmed) {
-      return;
-    }
+  const handleDeleteLead = (id) => {
+    setConfirmDeleteId(id);
+  };
 
-    setUpdatingId(id);
+  const confirmDeleteLead = async () => {
+    if (!confirmDeleteId) return;
+    setUpdatingId(confirmDeleteId);
     try {
-      await api.deleteLead(id);
+      await api.deleteLead(confirmDeleteId);
+      setConfirmDeleteId('');
       await fetchLeads();
     } catch (err) {
       setError(err.message || 'Failed to delete lead.');
@@ -157,8 +160,8 @@ export default function LeadsPage() {
         }}
       />
 
-      {error ? <p className="mt-3 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700">{error}</p> : null}
-      {loading ? <Loader label="Loading leads" /> : null}
+      {error ? <p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700">{error}</p> : null}
+      {loading ? <div className="mt-4"><SkeletonTable rows={6} /></div> : null}
 
       {!loading ? (
         <>
@@ -188,6 +191,16 @@ export default function LeadsPage() {
         onClose={() => setModalOpen(false)}
         onSave={handleSaveLead}
         saving={savingLead}
+      />
+
+      <ConfirmModal
+        open={Boolean(confirmDeleteId)}
+        title="Delete lead"
+        message="This lead will be permanently removed from the CRM."
+        confirmLabel="Delete Lead"
+        loading={Boolean(confirmDeleteId && updatingId === confirmDeleteId)}
+        onConfirm={confirmDeleteLead}
+        onCancel={() => setConfirmDeleteId('')}
       />
     </AdminLayout>
   );

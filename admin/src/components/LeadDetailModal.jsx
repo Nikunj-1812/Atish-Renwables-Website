@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import StatusBadge from './StatusBadge';
-
-const statusOptions = ['new', 'in_progress', 'contacted', 'converted', 'rejected'];
+import { LEAD_STATUS_OPTIONS } from '../config/constants';
 
 export default function LeadDetailModal({ lead, open, onClose, onSave, saving }) {
   const [status, setStatus] = useState('new');
@@ -10,10 +9,19 @@ export default function LeadDetailModal({ lead, open, onClose, onSave, saving })
 
   useEffect(() => {
     if (lead) {
-      setStatus(lead.status || 'new');
+      setStatus(lead.status === 'contacted' ? 'in_progress' : lead.status || 'new');
       setNotes(lead.notes || '');
     }
   }, [lead]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !saving) onClose?.();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open, saving, onClose]);
 
   if (!open || !lead) {
     return null;
@@ -25,15 +33,30 @@ export default function LeadDetailModal({ lead, open, onClose, onSave, saving })
   };
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-2xl bg-white p-5 shadow-card">
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-slate-900/50 p-4"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && !saving) onClose?.();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="lead-modal-title"
+        className="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-2xl bg-white p-5 shadow-card"
+      >
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h3 className="text-xl font-semibold text-slate-900">Lead Details</h3>
+            <h3 id="lead-modal-title" className="text-xl font-semibold text-slate-900">Lead Details</h3>
             <p className="text-sm text-slate-500">Full user profile and CRM updates</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100">
-            <X size={16} />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close lead details dialog"
+            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+          >
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
@@ -56,9 +79,9 @@ export default function LeadDetailModal({ lead, open, onClose, onSave, saving })
               onChange={(event) => setStatus(event.target.value)}
               className="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             >
-              {statusOptions.map((item) => (
-                <option key={item} value={item}>
-                  {item === 'in_progress' || item === 'contacted' ? 'In Progress' : item[0].toUpperCase() + item.slice(1)}
+              {LEAD_STATUS_OPTIONS.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
                 </option>
               ))}
             </select>

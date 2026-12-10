@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import fallbackAboutImg from '../assets/About.png';
 
 export default function ParallaxImage({ src, alt = '', className = '', speed = 0.12 }) {
   const ref = useRef(null);
   const shouldReduceMotion = useReducedMotion();
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (shouldReduceMotion) return undefined;
@@ -16,6 +18,11 @@ export default function ParallaxImage({ src, alt = '', className = '', speed = 0
 
     const update = () => {
       if (!active || !el) return;
+      if (window.innerWidth <= 820) {
+        el.style.transform = '';
+        frameId = 0;
+        return;
+      }
 
       const rect = el.getBoundingClientRect();
       const windowCenter = window.innerHeight / 2;
@@ -53,5 +60,15 @@ export default function ParallaxImage({ src, alt = '', className = '', speed = 0
     };
   }, [speed, shouldReduceMotion]);
 
-  return <img ref={ref} src={src} alt={alt} className={className} loading="lazy" decoding="async" />;
+  return (
+    <img
+      ref={ref}
+      src={failed || !src ? fallbackAboutImg : src}
+      alt={alt}
+      className={className}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+    />
+  );
 }

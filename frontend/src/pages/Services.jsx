@@ -3,39 +3,49 @@ import { motion } from 'framer-motion';
 import HeroSection from '../components/HeroSection';
 import EPCServicesSection from '../components/EPCServicesSection';
 import ServicesSection from '../components/ServicesSection';
-import Loader from '../components/Loader';
+import { SkeletonCardGrid } from '../components/Skeleton';
 import { getServices } from '../utils/api';
 import { services as fallbackServices } from '../data/siteData';
 import ServiceImg from '../assets/Service.png';
+
+const normalizeServices = (items = []) =>
+  items.map((item, idx) => ({
+    id: item.id || idx + 1,
+    title: item.title,
+    description: item.description || item.text || '',
+  }));
 
 export default function Services() {
   const [servicesData, setServicesData] = useState(() => {
     try {
       const cached = localStorage.getItem('atish_services');
-      return cached ? JSON.parse(cached) : fallbackServices;
+      return cached ? JSON.parse(cached) : null;
     } catch {
-      return fallbackServices;
+      return null;
     }
   });
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => !servicesData);
 
   useEffect(() => {
     let mounted = true;
 
     const loadServices = async () => {
-      try {
-        const response = await getServices();
-        const nextServices = response?.data?.services || response?.services || [];
-        console.log('Services:', nextServices);
-        if (mounted && nextServices.length > 0) {
-          setServicesData(nextServices);
-          try {
-            localStorage.setItem('atish_services', JSON.stringify(nextServices));
-          } catch (e) {}
+      if (!servicesData) setLoading(true);
+      const response = await getServices();
+      if (!mounted) return;
+
+      const nextServices = response?.data?.services || response?.services || [];
+      if (response.success && nextServices.length > 0) {
+        setServicesData(nextServices);
+        try {
+          localStorage.setItem('atish_services', JSON.stringify(nextServices));
+        } catch {
+          // ignore storage quota errors
         }
-      } catch (error) {
-        console.error('Services fetch error:', error);
+      } else if (!servicesData) {
+        setServicesData(normalizeServices(fallbackServices));
       }
+      setLoading(false);
     };
 
     loadServices();
@@ -59,12 +69,10 @@ export default function Services() {
         isHomePage={false}
       />
       <div className="content-area-wrapper" style={{ minHeight: '60vh' }}>
-        {loading || !servicesData ? (
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
-            <Loader fullPage label="Loading services" />
-          </div>
+        {loading ? (
+          <SkeletonCardGrid count={6} columnsClass="epc-services-grid" />
         ) : (
-          <EPCServicesSection servicesData={servicesData} />
+          <EPCServicesSection servicesData={servicesData || normalizeServices(fallbackServices)} />
         )}
       </div>
       <ServicesSection />

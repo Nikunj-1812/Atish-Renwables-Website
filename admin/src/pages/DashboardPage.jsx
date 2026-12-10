@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CalendarDays, CheckCircle2, ChartNoAxesCombined, Users } from 'lucide-react';
 import AdminLayout from '../layout/AdminLayout';
-import Loader from '../components/Loader';
+import { SkeletonStatCards } from '../components/Skeleton';
 import StatCard from '../components/StatCard';
 import { api } from '../services/api';
 
@@ -39,7 +39,7 @@ export default function DashboardPage() {
 
   return (
     <AdminLayout title="Dashboard" subtitle="High-level CRM metrics for your lead pipeline">
-      {loading ? <Loader label="Loading dashboard stats" /> : null}
+      {loading ? <SkeletonStatCards count={4} /> : null}
       {error ? <p className="rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700">{error}</p> : null}
 
       {stats ? (

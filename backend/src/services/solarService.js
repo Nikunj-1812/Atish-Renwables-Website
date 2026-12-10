@@ -1,4 +1,4 @@
-const { calculateSolar } = require('../utils/solarCalculator');
+const { DEFAULT_ELECTRICITY_RATE, calculateSolar } = require('../utils/solarCalculator');
 
 /**
  * Service calculation wrapper for solar estimations on the backend
@@ -8,7 +8,7 @@ const { calculateSolar } = require('../utils/solarCalculator');
 const calculateSolarEstimateData = (payload = {}) => {
   const inputMode = payload.inputMode || 'bill';
   const inputValue = Number(payload.inputValue) || Number(payload.monthlyElectricityBill) || 0;
-  const electricityRate = 8.4;
+  const electricityRate = DEFAULT_ELECTRICITY_RATE;
   const customerType = payload.customerType || 'residential';
   const pincode = String(payload.pincode || '').trim();
   const result = calculateSolar({

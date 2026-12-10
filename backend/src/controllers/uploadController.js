@@ -1,14 +1,24 @@
 const fs = require('fs/promises');
 const path = require('path');
+const crypto = require('crypto');
 const { cloudinary, isCloudinaryConfigured } = require('../config/cloudinary');
 const { sendError, sendSuccess } = require('../utils/apiResponse');
+const { MIME_TO_EXT, detectImageMimeFromMagicBytes } = require('../utils/sanitize');
 
 const uploadImage = async (req, res) => {
   try {
-    if (!req.file) {
+    if (!req.file || !req.file.buffer) {
       return sendError(res, {
         statusCode: 400,
         message: 'Image file is required.',
+      });
+    }
+
+    const detectedMime = detectImageMimeFromMagicBytes(req.file.buffer);
+    if (!detectedMime) {
+      return sendError(res, {
+        statusCode: 400,
+        message: 'Invalid image file signature. Only genuine JPEG, PNG, WebP, and GIF images are accepted.',
       });
     }
 
@@ -23,8 +33,8 @@ const uploadImage = async (req, res) => {
       const uploadsDir = path.join(__dirname, '..', '..', 'public', 'uploads');
       await fs.mkdir(uploadsDir, { recursive: true });
 
-      const fileExtension = req.file.mimetype.split('/')[1] || 'jpg';
-      const fileName = `${Date.now()}-${Math.round(Math.random() * 1e9)}.${fileExtension}`;
+      const fileExtension = MIME_TO_EXT[detectedMime] || 'jpg';
+      const fileName = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${fileExtension}`;
       const filePath = path.join(uploadsDir, fileName);
 
       await fs.writeFile(filePath, req.file.buffer);
@@ -41,7 +51,7 @@ const uploadImage = async (req, res) => {
       });
     }
 
-    const base64Image = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+    const base64Image = `data:${detectedMime};base64,${req.file.buffer.toString('base64')}`;
 
     const result = await cloudinary.uploader.upload(base64Image, {
       folder: 'atish-website',

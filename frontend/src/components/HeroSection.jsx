@@ -32,10 +32,10 @@ export default function HeroSection({
     <section className={`hero ${isHomePage ? 'hero--home' : 'hero--page'}`}>
       <div className="hero__bg" aria-hidden="true">
         <img
-          alt="Solar installation"
+          alt=""
           src={image}
-          loading={priority ? 'eager' : 'lazy'}
-          fetchPriority={priority ? 'high' : 'low'}
+          loading="eager"
+          fetchpriority={priority ? 'high' : 'auto'}
           decoding="async"
           style={{ objectPosition: 'center' }}
         />

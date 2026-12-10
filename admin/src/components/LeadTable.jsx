@@ -63,17 +63,19 @@ export default function LeadTable({ leads, sortBy, sortOrder, onSort, onView, on
                     <button
                       type="button"
                       onClick={() => onView(lead._id)}
+                      aria-label={`View lead ${lead.name}`}
                       className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
                     >
-                      <Eye size={14} />
+                      <Eye size={14} aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => onDelete(lead._id)}
                       disabled={updatingId === lead._id}
+                      aria-label={`Delete lead ${lead.name}`}
                       className="rounded-lg border border-rose-200 p-2 text-rose-600 hover:bg-rose-50 disabled:opacity-50"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={14} aria-hidden="true" />
                     </button>
                   </div>
                 </td>

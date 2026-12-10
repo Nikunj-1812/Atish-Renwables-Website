@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, CheckCircle2, Copy, MapPin, PanelTop, Share2, Sparkles } from 'lucide-react';
-import Loader from '../components/Loader';
+import { ArrowLeft, CheckCircle2, Copy, MapPin, PanelTop, RotateCw, Share2, Sparkles } from 'lucide-react';
+import { SkeletonDetail } from '../components/Skeleton';
 import Button from '../components/Button';
 import { getProjectById } from '../utils/api';
 
@@ -16,25 +16,26 @@ export default function ProjectDetail() {
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
   const [copyToast, setCopyToast] = useState(false); // "Link copied" feedback
 
-  useEffect(() => {
-    let mounted = true;
-
-    const loadProject = async () => {
-      setLoading(true);
-      const response = await getProjectById(projectId);
-      if (!mounted) return;
-      if (response.success) {
-        setProject(response.data);
-      } else {
-        setProject(null);
+  const loadProject = async () => {
+    setLoading(true);
+    setErrorMsg('');
+    const response = await getProjectById(projectId);
+    if (response.success) {
+      setProject(response.data);
+    } else {
+      setProject(null);
+      if (response.statusCode !== 404) {
+        setErrorMsg(response.error || 'Unable to load project details.');
       }
-      setLoading(false);
-    };
+    }
+    setLoading(false);
+  };
 
+  useEffect(() => {
     loadProject();
-    return () => { mounted = false; };
   }, [projectId]);
 
   const handleShare = async () => {
@@ -77,18 +78,28 @@ export default function ProjectDetail() {
   );
 
   if (loading) {
-    return <Loader fullPage label="Loading project" />;
+    return <SkeletonDetail />;
   }
 
   if (!project) {
     return (
       <section className="section">
-        <div className="container" style={{ textAlign: 'center' }}>
-          <p className="text-muted">Project not found.</p>
-          <Button to="/projects" variant="secondary">
-            <ArrowLeft size={16} />
-            Back to Projects
-          </Button>
+        <div className="container" style={{ textAlign: 'center', display: 'grid', gap: 16, justifyItems: 'center' }}>
+          <p className="text-muted" role={errorMsg ? 'alert' : undefined}>
+            {errorMsg || 'Project not found.'}
+          </p>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+            {errorMsg ? (
+              <button type="button" className="btn btn-primary" onClick={loadProject}>
+                <RotateCw size={16} aria-hidden="true" />
+                Retry
+              </button>
+            ) : null}
+            <Button to="/projects" variant="secondary">
+              <ArrowLeft size={16} aria-hidden="true" />
+              Back to Projects
+            </Button>
+          </div>
         </div>
       </section>
     );
@@ -135,7 +146,7 @@ export default function ProjectDetail() {
         <article className="panel project-detail-hero" style={{ overflow: 'hidden' }}>
           <div className="split split--2 project-detail-split" style={{ gap: 0, alignItems: 'stretch' }}>
             <div className="media-frame media-frame--cover project-detail-media">
-              <img src={project.imageUrl || project.image} alt={project.projectName} loading="eager" fetchPriority="high" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <img src={project.imageUrl || project.image} alt={project.projectName} loading="eager" fetchpriority="high" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
 
             <div className="project-detail-content">

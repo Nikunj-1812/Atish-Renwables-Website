@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MessageCircle, Phone, X } from 'lucide-react';
 import { submitContactForm } from '../utils/api';
+import { BRAND_INFO } from '../config/siteConfig';
 
-const PHONE_NUMBER = '+916359260330';
-const WA_BASE = 'https://wa.me/916359260330';
+const PHONE_NUMBER = `+${BRAND_INFO.whatsappNumber}`;
+const WA_BASE = `https://wa.me/${BRAND_INFO.whatsappNumber}`;
 
 const initialBotMessage = `Hi! I'm Atish Solar Assistant — I can help with solar estimates and a free consultation. May I know your name?`;
 
@@ -41,12 +42,27 @@ export default function Chatbot() {
   const [showQuickActions, setShowQuickActions] = useState(false);
   const [lead, setLead] = useState({ name: '', city: '', bill: '', property: '', roof: '', phone: '' });
   const scrollRef = useRef(null);
+  const inputRef = useRef(null);
 
   useEffect(() => {
     if (open && scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
+    if (open && inputRef.current) {
+      inputRef.current.focus();
+    }
   }, [messages, open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open]);
 
   const pushBot = (text, delay = 350) => {
     setTimeout(() => setMessages((m) => [...m, { from: 'bot', text }]), delay);
@@ -54,20 +70,22 @@ export default function Chatbot() {
 
   const syncLeadToCRM = async (currentLead) => {
     try {
+      const cleanedPhone = String(currentLead.phone || '').trim();
+      const validPhone = /^[\d+\s()-]{7,20}$/.test(cleanedPhone) ? cleanedPhone : BRAND_INFO.phoneDisplay;
       const payload = {
         name: currentLead.name || 'Chatbot User',
-        phone: currentLead.phone || 'N/A',
-        email: 'chatbot@atishrenewables.com',
-        city: currentLead.city || 'N/A',
+        phone: validPhone,
+        email: BRAND_INFO.email,
+        city: currentLead.city || 'Not specified',
         requirement: String(currentLead.property || 'residential').toLowerCase() === 'commercial' ? 'commercial' : 'residential',
-        message: `Chatbot capture: Property type: ${currentLead.property || 'N/A'}, Roof type: ${currentLead.roof || 'N/A'}.`,
+        message: `Chatbot capture (${cleanedPhone || 'Chat'}): Property type: ${currentLead.property || 'N/A'}, Roof type: ${currentLead.roof || 'N/A'}.`,
       };
       if (currentLead.bill && !Number.isNaN(Number(currentLead.bill))) {
         payload.monthlyBill = Number(currentLead.bill);
       }
       await submitContactForm(payload);
-    } catch (error) {
-      console.error('Failed to sync chatbot lead:', error);
+    } catch {
+      // Non-blocking background sync
     }
   };
 
@@ -159,10 +177,10 @@ export default function Chatbot() {
         </button>
       )}
 
-      <div className="chatbot-window" role="dialog" aria-hidden={!open}>
+      <div className="chatbot-window" role="dialog" aria-modal="true" aria-labelledby="chatbot-dialog-title" aria-hidden={!open}>
         <div className="chatbot-header">
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div className="chatbot-title">Atish Solar Assistant</div>
+            <div id="chatbot-dialog-title" className="chatbot-title">Atish Solar Assistant</div>
             <div className="chatbot-sub">Free consultation • Quick lead capture</div>
           </div>
           {open && (
@@ -207,6 +225,7 @@ export default function Chatbot() {
 
         <div className="chatbot-input">
           <input
+            ref={inputRef}
             aria-label="Type your message"
             value={input}
             onChange={(e) => setInput(e.target.value)}

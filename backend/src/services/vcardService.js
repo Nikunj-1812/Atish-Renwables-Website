@@ -7,6 +7,7 @@ const sanitizeFileName = (value) =>
 
 const escapeVCardValue = (value) =>
   String(value || '')
+    .replace(/\r/g, '')
     .replace(/\\/g, '\\\\')
     .replace(/\n/g, '\\n')
     .replace(/,/g, '\\,')

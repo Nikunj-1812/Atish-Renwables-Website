@@ -8,6 +8,7 @@ const {
   getLeadsForExport,
 } = require('../services/leadService');
 const { sendError, sendSuccess } = require('../utils/apiResponse');
+const { sanitizeCsvCell } = require('../utils/sanitize');
 
 const getAllLeads = async (req, res) => {
   try {
@@ -173,6 +174,16 @@ const deleteLead = async (req, res) => {
 const exportLeads = async (req, res) => {
   try {
     const { requirement, status, search, dateFrom, dateTo, sortBy, sortOrder } = req.query;
+    const invalidRequirements = validateRequirementFilter(requirement);
+
+    if (invalidRequirements) {
+      return sendError(res, {
+        statusCode: 400,
+        message: 'Invalid requirement filter.',
+        errors: invalidRequirements,
+      });
+    }
+
     const leads = await getLeadsForExport({
       requirement,
       status,
@@ -207,14 +218,9 @@ const exportLeads = async (req, res) => {
       lead.createdAt ? new Date(lead.createdAt).toISOString() : '',
     ]);
 
-    const toCsvCell = (value) => {
-      const stringValue = String(value ?? '');
-      return `"${stringValue.replace(/"/g, '""')}"`;
-    };
+    const csv = [headers, ...rows].map((row) => row.map(sanitizeCsvCell).join(',')).join('\n');
 
-    const csv = [headers, ...rows].map((row) => row.map(toCsvCell).join(',')).join('\n');
-
-    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="leads-${Date.now()}.csv"`);
     return res.status(200).send(csv);
   } catch (error) {

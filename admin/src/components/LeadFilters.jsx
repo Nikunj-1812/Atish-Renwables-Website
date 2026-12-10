@@ -1,3 +1,5 @@
+import { LEAD_FILTER_STATUS_OPTIONS } from '../config/constants';
+
 const requirementOptions = [
   { value: '', label: 'All Requirements' },
   { value: 'industrial', label: 'Industrial' },
@@ -7,11 +9,7 @@ const requirementOptions = [
 
 const statusOptions = [
   { value: '', label: 'All Statuses' },
-  { value: 'new', label: 'New' },
-  { value: 'in_progress', label: 'In Progress' },
-  { value: 'contacted', label: 'In Progress (Legacy)' },
-  { value: 'converted', label: 'Converted' },
-  { value: 'rejected', label: 'Rejected' },
+  ...LEAD_FILTER_STATUS_OPTIONS,
 ];
 
 export default function LeadFilters({ filters, onChange, onReset }) {

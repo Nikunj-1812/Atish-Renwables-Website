@@ -94,10 +94,16 @@ const createProject = async (req, res) => {
     }
 
     const project = await createProjectRecord({
-      ...req.body,
+      projectName: req.body.projectName.trim(),
+      imageUrl: req.body.imageUrl.trim(),
+      location: req.body.location.trim(),
+      city: req.body.city.trim(),
+      district: req.body.district.trim(),
+      category: String(req.body.category).trim(),
       systemSizeKw: Number(req.body.systemSizeKw),
+      description: req.body.description.trim(),
+      caseStudy: typeof req.body.caseStudy === 'string' ? req.body.caseStudy.trim() : '',
       isMegaProject: req.body.isMegaProject === true || req.body.isMegaProject === 'true',
-      caseStudy: req.body.caseStudy || '',
     });
 
     return sendSuccess(res, {
@@ -125,7 +131,7 @@ const updateProject = async (req, res) => {
       });
     }
 
-    const errors = validateProjectPayload(req.body, { requireImageUrl: false });
+    const errors = validateProjectPayload(req.body, { requireImageUrl: false, partial: true });
     if (errors.length > 0) {
       return sendError(res, {
         statusCode: 400,
@@ -142,17 +148,23 @@ const updateProject = async (req, res) => {
       });
     }
 
-    const nextImageUrl = req.body.imageUrl || existingProject.imageUrl;
+    const allowedUpdate = {
+      imageUrl: req.body.imageUrl ? req.body.imageUrl.trim() : existingProject.imageUrl,
+    };
 
-    const updatedProject = await updateProjectRecord(id, {
-      ...req.body,
-      imageUrl: nextImageUrl,
-      systemSizeKw: req.body.systemSizeKw !== undefined ? Number(req.body.systemSizeKw) : existingProject.systemSizeKw,
-      isMegaProject: req.body.isMegaProject !== undefined
-        ? req.body.isMegaProject === true || req.body.isMegaProject === 'true'
-        : existingProject.isMegaProject,
-      caseStudy: req.body.caseStudy !== undefined ? req.body.caseStudy : existingProject.caseStudy,
-    });
+    if (req.body.projectName !== undefined) allowedUpdate.projectName = req.body.projectName.trim();
+    if (req.body.location !== undefined) allowedUpdate.location = req.body.location.trim();
+    if (req.body.city !== undefined) allowedUpdate.city = req.body.city.trim();
+    if (req.body.district !== undefined) allowedUpdate.district = req.body.district.trim();
+    if (req.body.category !== undefined) allowedUpdate.category = String(req.body.category).trim();
+    if (req.body.systemSizeKw !== undefined) allowedUpdate.systemSizeKw = Number(req.body.systemSizeKw);
+    if (req.body.description !== undefined) allowedUpdate.description = req.body.description.trim();
+    if (req.body.caseStudy !== undefined) allowedUpdate.caseStudy = String(req.body.caseStudy || '').trim();
+    if (req.body.isMegaProject !== undefined) {
+      allowedUpdate.isMegaProject = req.body.isMegaProject === true || req.body.isMegaProject === 'true';
+    }
+
+    const updatedProject = await updateProjectRecord(id, allowedUpdate);
 
     return sendSuccess(res, {
       statusCode: 200,

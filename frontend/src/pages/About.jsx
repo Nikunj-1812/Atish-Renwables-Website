@@ -1,47 +1,45 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import HeroSection from '../components/HeroSection';
 import AboutSection from '../components/AboutSection';
 import TeamSection from '../components/TeamSection';
+import { SkeletonCardGrid } from '../components/Skeleton';
 import AboutImg from '../assets/About.png';
-import Loader from '../components/Loader';
 import { getTeam } from '../utils/api';
 
 export default function About() {
   const [teamMembers, setTeamMembers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const loadTeam = useCallback(async () => {
+    setErrorMsg('');
+    try {
+      const response = await getTeam();
+      if (response.success) {
+        const teamData = response?.data?.teamMembers || response?.teamMembers || [];
+        setTeamMembers(teamData);
+      } else {
+        setErrorMsg(response.error || 'Unable to load leadership profiles right now.');
+      }
+    } catch {
+      setErrorMsg('Unable to load leadership profiles right now.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let mounted = true;
-
-    const loadTeam = async () => {
-      try {
-        const response = await getTeam();
-        const teamData = response?.data?.teamMembers || response?.teamMembers || [];
-        if (mounted) {
-          setTeamMembers(teamData);
-        }
-      } catch (error) {
-        if (mounted) {
-          setTeamMembers([]);
-        }
-      } finally {
-        if (mounted) {
-          setLoading(false);
-        }
-      }
-    };
-
     loadTeam();
 
-    const refreshOnFocus = () => { loadTeam(); };
+    const refreshOnFocus = () => {
+      loadTeam();
+    };
     window.addEventListener('focus', refreshOnFocus);
 
     return () => {
-      mounted = false;
       window.removeEventListener('focus', refreshOnFocus);
     };
-  }, []);
-
+  }, [loadTeam]);
 
   return (
     <>
@@ -53,7 +51,20 @@ export default function About() {
         isHomePage={false}
       />
       <AboutSection />
-      {loading ? <Loader label="Loading team" /> : <TeamSection teamMembers={teamMembers} />}
+      {loading ? (
+        <SkeletonCardGrid count={3} columnsClass="team-grid" />
+      ) : errorMsg && teamMembers.length === 0 ? (
+        <section className="section">
+          <div className="container" style={{ textAlign: 'center', display: 'grid', gap: 12, justifyItems: 'center' }}>
+            <p className="text-muted" role="alert">{errorMsg}</p>
+            <button type="button" className="btn btn-secondary" onClick={() => { setLoading(true); loadTeam(); }}>
+              Try Again
+            </button>
+          </div>
+        </section>
+      ) : (
+        <TeamSection teamMembers={teamMembers} />
+      )}
     </>
   );
 }

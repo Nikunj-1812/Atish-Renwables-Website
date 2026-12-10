@@ -86,8 +86,12 @@ const createTeamMember = async (req, res) => {
     }
 
     const member = await createTeamMemberRecord({
-      ...req.body,
-      virtualCardLink: req.body.virtualCardLink || '',
+      name: req.body.name.trim(),
+      role: req.body.role.trim(),
+      imageUrl: req.body.imageUrl.trim(),
+      phone: typeof req.body.phone === 'string' ? req.body.phone.trim() : '',
+      email: typeof req.body.email === 'string' ? req.body.email.trim() : '',
+      virtualCardLink: typeof req.body.virtualCardLink === 'string' ? req.body.virtualCardLink.trim() : '',
     });
 
     return sendSuccess(res, {
@@ -115,7 +119,7 @@ const updateTeamMember = async (req, res) => {
       });
     }
 
-    const errors = validateTeamPayload(req.body, { requireImageUrl: false });
+    const errors = validateTeamPayload(req.body, { requireImageUrl: false, partial: true });
     if (errors.length > 0) {
       return sendError(res, {
         statusCode: 400,
@@ -132,11 +136,17 @@ const updateTeamMember = async (req, res) => {
       });
     }
 
-    const updatedMember = await updateTeamMemberRecord(id, {
-      ...req.body,
-      imageUrl: req.body.imageUrl || existingMember.imageUrl,
-      virtualCardLink: req.body.virtualCardLink !== undefined ? req.body.virtualCardLink : existingMember.virtualCardLink,
-    });
+    const allowedUpdate = {
+      imageUrl: req.body.imageUrl ? req.body.imageUrl.trim() : existingMember.imageUrl,
+    };
+
+    if (req.body.name !== undefined) allowedUpdate.name = req.body.name.trim();
+    if (req.body.role !== undefined) allowedUpdate.role = req.body.role.trim();
+    if (req.body.phone !== undefined) allowedUpdate.phone = String(req.body.phone || '').trim();
+    if (req.body.email !== undefined) allowedUpdate.email = String(req.body.email || '').trim();
+    if (req.body.virtualCardLink !== undefined) allowedUpdate.virtualCardLink = String(req.body.virtualCardLink || '').trim();
+
+    const updatedMember = await updateTeamMemberRecord(id, allowedUpdate);
 
     return sendSuccess(res, {
       statusCode: 200,

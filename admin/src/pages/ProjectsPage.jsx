@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, Edit3, ExternalLink, FolderKanban, Plus, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Edit3, FolderKanban, Plus, Trash2, X } from 'lucide-react';
 import AdminLayout from '../layout/AdminLayout';
-import Loader from '../components/Loader';
+import { SkeletonCardsGrid } from '../components/Skeleton';
+import ConfirmModal from '../components/ConfirmModal';
 import ImageDropzone from '../components/ImageDropzone';
 import { api } from '../services/api';
 
@@ -28,7 +29,20 @@ export default function ProjectsPage() {
   const [form, setForm] = useState(initialForm);
   const [editingId, setEditingId] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [modalError, setModalError] = useState('');
   const [previewUrl, setPreviewUrl] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const objectUrlRef = useRef('');
+
+  const revokePreviewObjectUrl = () => {
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = '';
+    }
+  };
+
+  useEffect(() => () => revokePreviewObjectUrl(), []);
 
   const featuredProjects = useMemo(() => projects.filter((project) => project.isMegaProject), [projects]);
   const featuredProject = featuredProjects[0] || null;
@@ -52,13 +66,16 @@ export default function ProjectsPage() {
   }, []);
 
   const openCreateModal = () => {
+    revokePreviewObjectUrl();
     setEditingId('');
     setForm(initialForm);
     setPreviewUrl('');
+    setModalError('');
     setModalOpen(true);
   };
 
   const openEditModal = (project) => {
+    revokePreviewObjectUrl();
     setEditingId(project._id);
     setForm({
       projectName: project.projectName || '',
@@ -73,24 +90,39 @@ export default function ProjectsPage() {
       isMegaProject: Boolean(project.isMegaProject),
     });
     setPreviewUrl(project.imageUrl || '');
+    setModalError('');
     setModalOpen(true);
   };
 
   const closeModal = () => {
+    revokePreviewObjectUrl();
     setModalOpen(false);
     setEditingId('');
+    setModalError('');
     setSaving(false);
     setUploading(false);
     setUploadProgress(0);
   };
 
+  useEffect(() => {
+    if (!modalOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !saving && !uploading) closeModal();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [modalOpen, saving, uploading]);
+
   const handleImageSelect = async (file) => {
     if (!file) return;
 
+    revokePreviewObjectUrl();
     const localPreview = URL.createObjectURL(file);
+    objectUrlRef.current = localPreview;
     setPreviewUrl(localPreview);
     setUploading(true);
     setUploadProgress(0);
+    setModalError('');
 
     try {
       const uploaded = await api.uploadImage(file, (event) => {
@@ -102,8 +134,9 @@ export default function ProjectsPage() {
       setForm((prev) => ({ ...prev, imageUrl: uploaded.secureUrl }));
       setUploadProgress(100);
     } catch (err) {
-      setError(err.message || 'Failed to upload project image.');
+      setModalError(err.message || 'Failed to upload project image.');
       setPreviewUrl(form.imageUrl || '');
+      revokePreviewObjectUrl();
     } finally {
       setUploading(false);
       window.setTimeout(() => setUploadProgress(0), 600);
@@ -112,8 +145,13 @@ export default function ProjectsPage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!form.imageUrl) {
+      setModalError('Please upload a project image before saving.');
+      return;
+    }
+
     setSaving(true);
-    setError('');
+    setModalError('');
 
     try {
       const payload = {
@@ -130,22 +168,28 @@ export default function ProjectsPage() {
       await fetchProjects();
       closeModal();
     } catch (err) {
-      setError(err.message || 'Failed to save project.');
+      setModalError(err.message || 'Failed to save project.');
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (project) => {
-    const confirmed = window.confirm(`Delete ${project.projectName}?`);
-    if (!confirmed) return;
+  const handleDelete = (project) => {
+    setDeleteTarget(project);
+  };
 
+  const confirmDelete = async () => {
+    if (!deleteTarget?._id) return;
+    setDeleting(true);
     setError('');
     try {
-      await api.deleteProject(project._id);
+      await api.deleteProject(deleteTarget._id);
+      setDeleteTarget(null);
       await fetchProjects();
     } catch (err) {
       setError(err.message || 'Failed to delete project.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -163,8 +207,8 @@ export default function ProjectsPage() {
         </button>
       </div>
 
-      {error ? <p className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700">{error}</p> : null}
-      {loading ? <Loader label="Loading projects" /> : null}
+      {error ? <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700">{error}</p> : null}
+      {loading ? <SkeletonCardsGrid count={6} /> : null}
 
       {!loading && featuredProjects.length > 0 ? (
         <section className="mb-5">
@@ -323,19 +367,25 @@ export default function ProjectsPage() {
       ) : null}
 
       {modalOpen ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-4">
-          <div className="w-full max-w-3xl rounded-2xl bg-white shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-4"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !saving && !uploading) closeModal();
+          }}
+        >
+          <div role="dialog" aria-modal="true" aria-labelledby="project-modal-title" className="w-full max-w-3xl rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
               <div>
-                <h3 className="text-lg font-semibold text-slate-900">{editingId ? 'Edit Project' : 'Add Project'}</h3>
+                <h3 id="project-modal-title" className="text-lg font-semibold text-slate-900">{editingId ? 'Edit Project' : 'Add Project'}</h3>
                 <p className="text-sm text-slate-500">Upload images via drag and drop and save only the secure Cloudinary URL.</p>
               </div>
-              <button type="button" onClick={closeModal} className="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
-                <X size={18} />
+              <button type="button" onClick={closeModal} aria-label="Close project modal" className="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="max-h-[80vh] overflow-y-auto p-5">
+              {modalError ? <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700">{modalError}</p> : null}
               <div className="grid gap-4 md:grid-cols-2">
                 <label className="grid gap-1 text-sm font-medium text-slate-700 md:col-span-2">
                   Project Name
@@ -403,6 +453,15 @@ export default function ProjectsPage() {
           </div>
         </div>
       ) : null}
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete project"
+        message={deleteTarget ? `Delete "${deleteTarget.projectName}"? This action cannot be undone.` : ''}
+        confirmLabel="Delete Project"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </AdminLayout>
   );
 }

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { LockKeyhole, User } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { setSession } from '../auth/authStore';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { isAuthenticated, setSession } from '../auth/authStore';
 import { api } from '../services/api';
 
 export default function LoginPage() {
@@ -13,16 +13,26 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  if (isAuthenticated()) {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+
   const fromPath = location.state?.from || '/admin/dashboard';
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    const trimmedUser = username.trim();
+    if (!trimmedUser || !password) {
+      setError('Please enter both username and password.');
+      return;
+    }
+
     setLoading(true);
     setError('');
 
     try {
-      const data = await api.login({ username, password });
-      setSession({ token: data.token, username });
+      const data = await api.login({ username: trimmedUser, password });
+      setSession({ token: data.token, username: data?.admin?.username || trimmedUser });
       navigate(fromPath, { replace: true });
     } catch (err) {
       setError(err.message || 'Login failed.');

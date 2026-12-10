@@ -258,6 +258,7 @@ export default function ImageDropzone({ previewUrl, progress = 0, uploading = fa
   });
 
   const handleEditorConfirm = (croppedBlob) => {
+    if (editorSrc) URL.revokeObjectURL(editorSrc);
     // Convert blob to File so the upload handler receives a proper File object
     const croppedFile = new File([croppedBlob], pendingFile?.name || 'project-image.jpg', {
       type: 'image/jpeg',
@@ -268,6 +269,7 @@ export default function ImageDropzone({ previewUrl, progress = 0, uploading = fa
   };
 
   const handleEditorCancel = () => {
+    if (editorSrc) URL.revokeObjectURL(editorSrc);
     setEditorSrc(null);
     setPendingFile(null);
   };

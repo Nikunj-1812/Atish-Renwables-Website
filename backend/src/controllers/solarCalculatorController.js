@@ -1,5 +1,6 @@
+const { PassThrough } = require('stream');
 const { Lead } = require('../models');
-const { validateSolarPayload } = require('../utils/requestValidators');
+const { EMAIL_REGEX, validateSolarPayload } = require('../utils/requestValidators');
 const { calculateSolarEstimateData } = require('../services/solarService');
 const { generateSolarReportPdf } = require('../services/pdfService');
 const { sendSolarReportEmail } = require('../services/emailService');
@@ -64,9 +65,10 @@ const calculateSolarEstimate = async (req, res) => {
       data: {
         estimate,
         assumptions: {
-          systemSizeFormula: 'monthlyElectricityBill / 1000',
-          monthlySavingsFormula: 'monthlyElectricityBill * 0.9',
-          paybackPeriodFormula: 'totalCost / yearlySavings',
+          dailyGenerationPerKw: 4.8,
+          electricityRatePerUnit: 8.4,
+          systemLifetimeYears: 30,
+          paybackPeriodFormula: 'netCost / yearlySavings',
         },
       },
     });
@@ -94,6 +96,20 @@ const downloadPdfReport = async (req, res) => {
       email,
     } = req.query;
 
+    const invalidFields = validateSolarPayload({
+      pincode: pincode || '000000',
+      inputValue,
+      email,
+    });
+
+    if (invalidFields.length > 0) {
+      return sendError(res, {
+        statusCode: 400,
+        message: 'Invalid parameters for PDF report.',
+        errors: invalidFields,
+      });
+    }
+
     const estimate = calculateSolarEstimateData({
       inputMode,
       inputValue: parseFloat(inputValue),
@@ -120,8 +136,16 @@ const downloadPdfReport = async (req, res) => {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="Atish_Renewables_Solar_Report_${estimate.systemSizeKw}kW.pdf"`);
 
+    res.on('error', (streamErr) => {
+      console.error('PDF Response Stream Error:', streamErr.message);
+    });
+
     generateSolarReportPdf(reportData, res);
+    return undefined;
   } catch (error) {
+    if (res.headersSent) {
+      return undefined;
+    }
     return sendError(res, {
       statusCode: 500,
       message: error.message || 'Failed to generate PDF report.',
@@ -143,10 +167,24 @@ const emailReport = async (req, res) => {
       email,
     } = req.body;
 
-    if (!email) {
+    if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
       return sendError(res, {
         statusCode: 400,
-        message: 'Email address is required to send report.',
+        message: 'A valid email address is required to send report.',
+      });
+    }
+
+    const invalidFields = validateSolarPayload({
+      pincode: pincode || '000000',
+      inputValue,
+      email,
+    });
+
+    if (invalidFields.length > 0) {
+      return sendError(res, {
+        statusCode: 400,
+        message: 'Invalid parameters for email report.',
+        errors: invalidFields,
       });
     }
 
@@ -168,34 +206,26 @@ const emailReport = async (req, res) => {
       ...estimate,
       name: name || 'Valued Customer',
       phone: phone || 'N/A',
-      email: email || '',
+      email: email.trim(),
       state: state || 'Gujarat',
       pincode: pincode || 'N/A',
     };
 
-    const doc = new (require('pdfkit'))({ margin: 50, size: 'A4' });
-    const buffers = [];
-    doc.on('data', buffers.push.bind(buffers));
-    doc.on('end', async () => {
-      try {
-        const pdfBuffer = Buffer.concat(buffers);
-        const emailResult = await sendSolarReportEmail(email, reportData, pdfBuffer);
-        return sendSuccess(res, {
-          statusCode: 200,
-          message: 'Solar report email sent successfully.',
-          data: emailResult,
-        });
-      } catch (emailErr) {
-        console.error('Email Dispatch Error:', emailErr);
-        return sendError(res, {
-          statusCode: 500,
-          message: 'Failed to send email report.',
-          errors: [emailErr.message],
-        });
-      }
+    const pdfBuffer = await new Promise((resolve, reject) => {
+      const pdfStream = new PassThrough();
+      const chunks = [];
+      pdfStream.on('data', (chunk) => chunks.push(chunk));
+      pdfStream.on('end', () => resolve(Buffer.concat(chunks)));
+      pdfStream.on('error', reject);
+      generateSolarReportPdf(reportData, pdfStream);
     });
 
-    generateSolarReportPdf(reportData, doc);
+    const emailResult = await sendSolarReportEmail(email.trim(), reportData, pdfBuffer);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Solar report email sent successfully.',
+      data: emailResult,
+    });
   } catch (error) {
     return sendError(res, {
       statusCode: 500,

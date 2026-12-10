@@ -1,14 +1,17 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 
 export default function AdminLayout({ title, subtitle, children }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   return (
     <div className="min-h-screen lg:flex">
-      <Sidebar />
+      <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
 
-      <main className="flex-1 p-4 sm:p-6 lg:p-8">
-        <Topbar />
+      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+        <Topbar onOpenMenu={() => setMobileOpen(true)} />
 
         <motion.div
           className="mt-6"

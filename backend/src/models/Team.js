@@ -46,6 +46,8 @@ const teamSchema = new mongoose.Schema(
   }
 );
 
+teamSchema.index({ createdAt: -1 });
+
 const Team = mongoose.model('Team', teamSchema);
 
 module.exports = Team;

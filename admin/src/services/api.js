@@ -1,13 +1,13 @@
 import axios from 'axios';
-import { clearSession, getToken } from '../auth/authStore';
+import { UNAUTHORIZED_EVENT, clearSession, getToken } from '../auth/authStore';
+import { API_BASE_URL } from '../config/constants';
 
-const API_BASE_URL =
-  import.meta.env.VITE_ADMIN_API_URL ||
-  import.meta.env.VITE_API_URL ||
-  'https://atish-renwables-website.onrender.com/api';
+export { API_BASE_URL };
 
 const httpClient = axios.create({
   baseURL: API_BASE_URL,
+  withCredentials: true,
+  timeout: 15000,
 });
 
 httpClient.interceptors.request.use((config) => {
@@ -26,6 +26,7 @@ httpClient.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       clearSession();
+      window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT));
     }
 
     const message = error.response?.data?.message || error.message || 'Something went wrong.';
@@ -68,6 +69,8 @@ export const api = {
     request('/auth/logout', {
       method: 'POST',
     }),
+
+  getMe: () => request('/auth/me'),
 
   getLeadStats: () => request('/leads/stats'),
 

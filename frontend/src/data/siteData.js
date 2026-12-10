@@ -1,4 +1,5 @@
-import { Facebook, Instagram, Linkedin, MessageCircle, Phone, Mail, MapPin, ShieldCheck, Settings2, SunMedium, Zap, CheckCircle2, Factory, BriefcaseBusiness, Home, Wrench, Gauge, BadgeCheck, Clock3, ArrowRight, PanelTop, Sparkles, Users, Layers3 } from 'lucide-react';
+import { Facebook, Instagram, Linkedin, MessageCircle, Phone, Mail, MapPin, Settings2, SunMedium, Zap, CheckCircle2, Factory, BriefcaseBusiness, Home, Wrench, Gauge, BadgeCheck, Clock3, ArrowRight, PanelTop, Sparkles, Users, Layers3 } from 'lucide-react';
+import { BRAND_INFO } from '../config/siteConfig';
 
 export const navLinks = [
   { to: '/', label: 'Home' },
@@ -10,11 +11,11 @@ export const navLinks = [
 ];
 
 export const socialLinks = [
-  { label: 'Instagram', href: 'https://www.instagram.com/atishrenewablesin/?utm_source=chatgpt.com', icon: Instagram },
-  { label: 'Facebook', href: 'https://www.facebook.com/AtishRenewablesIn/?utm_source=chatgpt.com', icon: Facebook },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/atish-renewables-in/?utm_source=chatgpt.com', icon: Linkedin },
-  { label: 'Email', href: 'mailto:atishrenewables@gmail.com', icon: Mail },
-  { label: 'WhatsApp', href: 'https://wa.me/916359260330?text=Hi%20Atish%20Renewables%20%F0%9F%8C%9E%2C%20I%27m%20interested%20in%20your%20solar%20solutions.', icon: MessageCircle },
+  { label: 'Instagram', href: BRAND_INFO.socials.instagram, icon: Instagram },
+  { label: 'Facebook', href: BRAND_INFO.socials.facebook, icon: Facebook },
+  { label: 'LinkedIn', href: BRAND_INFO.socials.linkedin, icon: Linkedin },
+  { label: 'Email', href: `mailto:${BRAND_INFO.email}`, icon: Mail },
+  { label: 'WhatsApp', href: `https://wa.me/${BRAND_INFO.whatsappNumber}?text=Hi%20Atish%20Renewables%20%F0%9F%8C%9E%2C%20I%27m%20interested%20in%20your%20solar%20solutions.`, icon: MessageCircle },
 ];
 
 export const heroStats = [
@@ -192,25 +193,25 @@ export const contactMethods = [
   {
     icon: Phone,
     title: 'Call Us',
-    value: '+91 63592 60330',
-    link: 'tel:+916359260330',
+    value: BRAND_INFO.phoneDisplay,
+    link: BRAND_INFO.phoneHref,
   },
   {
     icon: Mail,
     title: 'Email Us',
-    value: 'atishrenewables@gmail.com',
-    link: 'mailto:atishrenewables@gmail.com',
+    value: BRAND_INFO.email,
+    link: `mailto:${BRAND_INFO.email}`,
   },
   {
     icon: MapPin,
     title: 'Office Location',
-    value: 'Atish Renewables, Raama Esquire, SF-14, Laxmipura, Gotri, Vadodara, Gujarat 390020',
-    link: 'https://maps.google.com/?q=Atish+Renewables,+Raama+Esquire,+SF-14,+Laxmipura,+Gotri,+Vadodara,+Gujarat+390020',
+    value: BRAND_INFO.address,
+    link: BRAND_INFO.mapUrl,
   },
   {
     icon: Clock3,
     title: 'Business Hours',
-    value: 'Morning 9:00 AM to Evening 6:00 PM',
+    value: BRAND_INFO.hours,
     link: '#',
   },
 ];

@@ -6,6 +6,15 @@ const {
   validateRequirementFilter,
 } = require('../utils/requestValidators');
 const { escapeRegex } = require('../utils/escapeRegex');
+const { getIsConnected } = require('../config/db');
+
+const requireDbConnected = () => {
+  if (!getIsConnected()) {
+    const error = new Error('Database is currently unavailable. Please verify MongoDB connection.');
+    error.statusCode = 503;
+    throw error;
+  }
+};
 
 const toDateBoundary = (value, endOfDay = false) => {
   if (!value) {
@@ -105,12 +114,19 @@ const getLeads = async ({
   const query = buildLeadQuery({ requirement, status, search, dateFrom, dateTo });
   const sort = resolveSort(sortBy, sortOrder);
 
+  if (!getIsConnected()) {
+    return {
+      leads: [],
+      pagination: { total: 0, page: 1, limit: 10, totalPages: 1 },
+    };
+  }
+
   const safePage = Math.max(1, Number(page) || 1);
   const safeLimit = Math.min(100, Math.max(1, Number(limit) || 10));
   const skip = (safePage - 1) * safeLimit;
 
   const [leads, total] = await Promise.all([
-    Lead.find(query).sort(sort).skip(skip).limit(safeLimit),
+    Lead.find(query).sort(sort).skip(skip).limit(safeLimit).lean(),
     Lead.countDocuments(query),
   ]);
 
@@ -126,16 +142,18 @@ const getLeads = async ({
 };
 
 const getLeadById = async ({ id }) => {
+  requireDbConnected();
   if (!isValidObjectId(id)) {
     const error = new Error('Invalid lead ID.');
     error.statusCode = 400;
     throw error;
   }
 
-  return Lead.findById(id);
+  return Lead.findById(id).lean();
 };
 
 const updateLeadById = async ({ id, status, notes }) => {
+  requireDbConnected();
   if (!isValidObjectId(id)) {
     const error = new Error('Invalid lead ID.');
     error.statusCode = 400;
@@ -199,6 +217,16 @@ const updateLeadById = async ({ id, status, notes }) => {
 };
 
 const getLeadStats = async () => {
+  if (!getIsConnected()) {
+    return {
+      totalLeads: 0,
+      todayLeads: 0,
+      monthlyLeads: 0,
+      convertedLeads: 0,
+      conversionRate: 0,
+    };
+  }
+
   const now = new Date();
   const startOfToday = new Date(now);
   startOfToday.setHours(0, 0, 0, 0);
@@ -226,11 +254,15 @@ const getLeadStats = async () => {
 const getLeadsForExport = async ({ requirement, status, search, dateFrom, dateTo, sortBy, sortOrder }) => {
   const query = buildLeadQuery({ requirement, status, search, dateFrom, dateTo });
   const sort = resolveSort(sortBy, sortOrder);
+  if (!getIsConnected()) {
+    return [];
+  }
 
-  return Lead.find(query).sort(sort);
+  return Lead.find(query).sort(sort).lean();
 };
 
 const deleteLeadById = async ({ id }) => {
+	requireDbConnected();
 	if (!isValidObjectId(id)) {
 		const error = new Error('Invalid lead ID.');
 		error.statusCode = 400;

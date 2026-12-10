@@ -1,5 +1,40 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+
+const ADMIN_COOKIE_NAME = 'atish_admin_token';
+const revokedTokens = new Map();
+
+const pruneRevokedTokens = () => {
+  const now = Date.now();
+  for (const [jti, expMs] of revokedTokens.entries()) {
+    if (expMs <= now) {
+      revokedTokens.delete(jti);
+    }
+  }
+};
+
+const revokeToken = (jti, expSeconds) => {
+  if (!jti) return;
+  pruneRevokedTokens();
+  const expMs = expSeconds ? Number(expSeconds) * 1000 : Date.now() + 24 * 60 * 60 * 1000;
+  revokedTokens.set(jti, expMs);
+};
+
+const isTokenRevoked = (jti) => {
+  if (!jti) return false;
+  pruneRevokedTokens();
+  return revokedTokens.has(jti);
+};
+
+const constantTimeEqual = (a, b) => {
+  const bufA = Buffer.from(String(a ?? ''), 'utf8');
+  const bufB = Buffer.from(String(b ?? ''), 'utf8');
+  if (bufA.length !== bufB.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(bufA, bufB);
+};
 
 const authenticateAdmin = async ({ username, password }) => {
   const adminUsername = process.env.ADMIN_USERNAME;
@@ -12,8 +47,9 @@ const authenticateAdmin = async ({ username, password }) => {
     throw error;
   }
 
-  const isUsernameMatch = username === adminUsername;
-  const isPasswordMatch = await bcrypt.compare(password, adminPasswordHash);
+  const normalizedUsername = String(username || '').trim();
+  const isUsernameMatch = constantTimeEqual(normalizedUsername, adminUsername);
+  const isPasswordMatch = await bcrypt.compare(String(password || ''), adminPasswordHash);
 
   if (!isUsernameMatch || !isPasswordMatch) {
     const error = new Error('Invalid admin credentials.');
@@ -25,6 +61,7 @@ const authenticateAdmin = async ({ username, password }) => {
     {
       role: 'admin',
       username: adminUsername,
+      jti: crypto.randomUUID(),
     },
     jwtSecret,
     { expiresIn: '1d' }
@@ -32,5 +69,8 @@ const authenticateAdmin = async ({ username, password }) => {
 };
 
 module.exports = {
+  ADMIN_COOKIE_NAME,
   authenticateAdmin,
+  isTokenRevoked,
+  revokeToken,
 };

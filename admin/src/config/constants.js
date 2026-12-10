@@ -1,7 +1,15 @@
-export const API_BASE_URL =
-  import.meta.env.VITE_ADMIN_API_URL ||
-  import.meta.env.VITE_API_URL ||
-  '/api';
+const normalizeApiBaseUrl = (raw) => {
+  const trimmed = String(raw || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return '/api';
+  if (trimmed === '/api' || trimmed.endsWith('/api') || trimmed.endsWith('/api/v1')) {
+    return trimmed;
+  }
+  return `${trimmed}/api`;
+};
+
+export const API_BASE_URL = normalizeApiBaseUrl(
+  import.meta.env.VITE_ADMIN_API_URL || import.meta.env.VITE_API_URL || '/api'
+);
 
 export const resolveAssetUrl = (url = '') => {
   const value = String(url || '').trim();

@@ -22,7 +22,7 @@ export default function Projects() {
     setFetchError('');
     const response = await getProjects();
     const projectsData = response?.data?.projects || response?.projects || [];
-    if (response.success && projectsData.length > 0) {
+    if (response.success) {
       setProjects([...projectsData]);
       try {
         localStorage.setItem('atish_projects', JSON.stringify(projectsData));
@@ -31,9 +31,7 @@ export default function Projects() {
       }
     } else if (!projects) {
       setProjects(fallbackProjects);
-      if (!response.success) {
-        setFetchError('Showing showcase projects while live project catalog reconnects.');
-      }
+      setFetchError('Showing showcase projects while live project catalog reconnects.');
     }
     setLoading(false);
   }, [projects]);

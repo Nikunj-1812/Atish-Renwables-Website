@@ -5,6 +5,7 @@ const {
   deleteProject,
   getProjectDetail,
   getProjects,
+  seedDefaultProjects,
   updateProject,
 } = require('../controllers/projectController');
 const { protect } = require('../middleware/authMiddleware');
@@ -16,6 +17,7 @@ router.get('/:id', getProjectDetail);
 
 router.use(protect);
 
+router.post('/seed-defaults', seedDefaultProjects);
 router.post('/', createProject);
 router.patch('/:id', updateProject);
 router.delete('/:id', deleteProject);

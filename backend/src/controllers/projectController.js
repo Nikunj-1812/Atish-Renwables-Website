@@ -3,6 +3,7 @@ const {
   deleteProject: deleteProjectRecord,
   getProjectById,
   listProjects,
+  seedDefaultProjects: seedDefaultProjectRecords,
   updateProject: updateProjectRecord,
 } = require('../services/projectService');
 const { isValidObjectId, validateProjectPayload } = require('../utils/requestValidators');
@@ -214,10 +215,30 @@ const deleteProject = async (req, res) => {
   }
 };
 
+const seedDefaultProjects = async (req, res) => {
+  try {
+    const result = await seedDefaultProjectRecords();
+    return sendSuccess(res, {
+      statusCode: 200,
+      message:
+        result.insertedCount > 0
+          ? `Imported ${result.insertedCount} default projects.`
+          : 'All default projects are already loaded.',
+      data: result,
+    });
+  } catch (error) {
+    return sendError(res, {
+      statusCode: error.statusCode || 500,
+      message: error.message || 'Failed to seed default projects.',
+    });
+  }
+};
+
 module.exports = {
   createProject,
   deleteProject,
   getProjectDetail,
   getProjects,
+  seedDefaultProjects,
   updateProject,
 };

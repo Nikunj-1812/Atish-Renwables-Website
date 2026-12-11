@@ -83,10 +83,25 @@ const deleteProject = async (id) => {
   return Project.findByIdAndDelete(id);
 };
 
+const seedDefaultProjects = async () => {
+  requireDbConnected();
+  const existing = await Project.find({}).select('projectName').lean();
+  const existingNames = new Set(existing.map((p) => p.projectName));
+  const missing = defaultProjects.filter((p) => !existingNames.has(p.projectName));
+
+  if (missing.length === 0) {
+    return { insertedCount: 0 };
+  }
+
+  const inserted = await Project.insertMany(missing);
+  return { insertedCount: inserted.length };
+};
+
 module.exports = {
   createProject,
   deleteProject,
   getProjectById,
   listProjects,
+  seedDefaultProjects,
   updateProject,
 };

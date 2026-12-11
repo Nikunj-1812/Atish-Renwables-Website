@@ -156,6 +156,11 @@ export const api = {
       method: 'DELETE',
     }),
 
+  seedDefaultProjects: () =>
+    request('/projects/seed-defaults', {
+      method: 'POST',
+    }),
+
   getTeam: (params) => {
     const searchParams = new URLSearchParams();
     Object.entries(params || {}).forEach(([key, value]) => {

@@ -34,6 +34,7 @@ export default function ProjectsPage() {
   const [previewUrl, setPreviewUrl] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [seedingDefaults, setSeedingDefaults] = useState(false);
   const objectUrlRef = useRef("");
 
   const revokePreviewObjectUrl = () => {
@@ -200,6 +201,19 @@ export default function ProjectsPage() {
     }
   };
 
+  const handleSeedDefaults = async () => {
+    setSeedingDefaults(true);
+    setError("");
+    try {
+      await api.seedDefaultProjects();
+      await fetchProjects();
+    } catch (err) {
+      setError(err.message || "Failed to load default projects.");
+    } finally {
+      setSeedingDefaults(false);
+    }
+  };
+
   return (
     <AdminLayout
       title="Projects"
@@ -209,14 +223,27 @@ export default function ProjectsPage() {
         <p className="text-sm text-slate-500">
           Add, edit, and feature projects without changing the public layout.
         </p>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-        >
-          <Plus size={14} />
-          Add Project
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {!loading && projects.length === 0 ? (
+            <button
+              type="button"
+              onClick={handleSeedDefaults}
+              disabled={seedingDefaults}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+            >
+              <FolderKanban size={14} />
+              {seedingDefaults ? "Loading Defaults..." : "Load Default Projects"}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+          >
+            <Plus size={14} />
+            Add Project
+          </button>
+        </div>
       </div>
 
       {error ? (

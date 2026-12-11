@@ -56,8 +56,15 @@ const deleteTeamMember = async (id) => {
   return Team.findByIdAndDelete(id);
 };
 
+const deleteAllTeamMembers = async () => {
+  requireDbConnected();
+  const result = await Team.deleteMany({});
+  return { deletedCount: result.deletedCount || 0 };
+};
+
 module.exports = {
   createTeamMember,
+  deleteAllTeamMembers,
   deleteTeamMember,
   getTeamMemberById,
   listTeamMembers,

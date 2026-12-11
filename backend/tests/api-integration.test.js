@@ -162,4 +162,18 @@ describe('API Security & Integration Tests', () => {
     });
     assert.equal(uploadRes.status, 400);
   });
+
+  it('protects bulk delete-all and seed-defaults routes with admin auth', async () => {
+    const delLeads = await fetch(`${baseUrl}/api/leads`, { method: 'DELETE' });
+    assert.equal(delLeads.status, 401);
+
+    const delProjects = await fetch(`${baseUrl}/api/projects`, { method: 'DELETE' });
+    assert.equal(delProjects.status, 401);
+
+    const delTeam = await fetch(`${baseUrl}/api/team`, { method: 'DELETE' });
+    assert.equal(delTeam.status, 401);
+
+    const seedDefaults = await fetch(`${baseUrl}/api/projects/seed-defaults`, { method: 'POST' });
+    assert.equal(seedDefaults.status, 401);
+  });
 });

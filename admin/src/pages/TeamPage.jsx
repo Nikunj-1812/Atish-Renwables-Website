@@ -41,6 +41,8 @@ export default function TeamPage() {
   const [brokenImages, setBrokenImages] = useState({});
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const [deletingAll, setDeletingAll] = useState(false);
   const objectUrlRef = useRef('');
 
   const revokePreviewObjectUrl = () => {
@@ -197,18 +199,44 @@ export default function TeamPage() {
     }
   };
 
+  const confirmDeleteAllTeam = async () => {
+    setDeletingAll(true);
+    setError('');
+    try {
+      await api.deleteAllTeamMembers();
+      setConfirmDeleteAll(false);
+      await fetchTeam();
+    } catch (err) {
+      setError(err.message || 'Failed to delete all team members.');
+    } finally {
+      setDeletingAll(false);
+    }
+  };
+
   return (
     <AdminLayout title="Team" subtitle="Manage leadership profiles and virtual card links">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-slate-500">Add, update, and remove team members while keeping the same public presentation.</p>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-        >
-          <Plus size={14} />
-          Add Team Member
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {!loading && sortedMembers.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteAll(true)}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50"
+            >
+              <Trash2 size={14} aria-hidden="true" />
+              Delete All
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+          >
+            <Plus size={14} aria-hidden="true" />
+            Add Team Member
+          </button>
+        </div>
       </div>
 
       {error ? <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700">{error}</p> : null}
@@ -361,6 +389,16 @@ export default function TeamPage() {
         loading={deleting}
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmModal
+        open={confirmDeleteAll}
+        title="Delete all team members?"
+        message="All team members will be permanently deleted. This action cannot be undone."
+        confirmLabel="Delete All Team"
+        loading={deletingAll}
+        onConfirm={confirmDeleteAllTeam}
+        onCancel={() => setConfirmDeleteAll(false)}
       />
     </AdminLayout>
   );

@@ -83,6 +83,12 @@ const deleteProject = async (id) => {
   return Project.findByIdAndDelete(id);
 };
 
+const deleteAllProjects = async () => {
+  requireDbConnected();
+  const result = await Project.deleteMany({});
+  return { deletedCount: result.deletedCount || 0 };
+};
+
 const seedDefaultProjects = async () => {
   requireDbConnected();
   const existing = await Project.find({}).select('projectName').lean();
@@ -99,6 +105,7 @@ const seedDefaultProjects = async () => {
 
 module.exports = {
   createProject,
+  deleteAllProjects,
   deleteProject,
   getProjectById,
   listProjects,

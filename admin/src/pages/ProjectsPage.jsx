@@ -34,6 +34,8 @@ export default function ProjectsPage() {
   const [previewUrl, setPreviewUrl] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const [deletingAll, setDeletingAll] = useState(false);
   const [seedingDefaults, setSeedingDefaults] = useState(false);
   const objectUrlRef = useRef("");
 
@@ -214,6 +216,20 @@ export default function ProjectsPage() {
     }
   };
 
+  const confirmDeleteAllProjects = async () => {
+    setDeletingAll(true);
+    setError("");
+    try {
+      await api.deleteAllProjects();
+      setConfirmDeleteAll(false);
+      await fetchProjects();
+    } catch (err) {
+      setError(err.message || "Failed to delete all projects.");
+    } finally {
+      setDeletingAll(false);
+    }
+  };
+
   return (
     <AdminLayout
       title="Projects"
@@ -229,18 +245,28 @@ export default function ProjectsPage() {
               type="button"
               onClick={handleSeedDefaults}
               disabled={seedingDefaults}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
             >
-              <FolderKanban size={14} />
+              <FolderKanban size={14} aria-hidden="true" />
               {seedingDefaults ? "Loading Defaults..." : "Load Default Projects"}
+            </button>
+          ) : null}
+          {!loading && projects.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteAll(true)}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50"
+            >
+              <Trash2 size={14} aria-hidden="true" />
+              Delete All
             </button>
           ) : null}
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
           >
-            <Plus size={14} />
+            <Plus size={14} aria-hidden="true" />
             Add Project
           </button>
         </div>
@@ -694,6 +720,16 @@ export default function ProjectsPage() {
         loading={deleting}
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmModal
+        open={confirmDeleteAll}
+        title="Delete all projects?"
+        message="All projects (including default projects) will be permanently removed. You can re-import defaults later."
+        confirmLabel="Delete All Projects"
+        loading={deletingAll}
+        onConfirm={confirmDeleteAllProjects}
+        onCancel={() => setConfirmDeleteAll(false)}
       />
     </AdminLayout>
   );

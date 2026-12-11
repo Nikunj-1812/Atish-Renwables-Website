@@ -2,6 +2,7 @@ const express = require('express');
 
 const {
   createTeamMember,
+  deleteAllTeamMembers,
   deleteTeamMember,
   getTeam,
   getTeamDetail,
@@ -17,6 +18,7 @@ router.get('/:id', getTeamDetail);
 router.use(protect);
 
 router.post('/', createTeamMember);
+router.delete('/', deleteAllTeamMembers);
 router.patch('/:id', updateTeamMember);
 router.delete('/:id', deleteTeamMember);
 

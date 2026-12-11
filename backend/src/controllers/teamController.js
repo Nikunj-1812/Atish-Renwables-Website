@@ -1,5 +1,6 @@
 const {
   createTeamMember: createTeamMemberRecord,
+  deleteAllTeamMembers: deleteAllTeamMemberRecords,
   deleteTeamMember: deleteTeamMemberRecord,
   getTeamMemberById,
   listTeamMembers,
@@ -196,8 +197,25 @@ const deleteTeamMember = async (req, res) => {
   }
 };
 
+const deleteAllTeamMembers = async (req, res) => {
+  try {
+    const result = await deleteAllTeamMemberRecords();
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: `Deleted ${result.deletedCount} team member(s) successfully.`,
+      data: result,
+    });
+  } catch (error) {
+    return sendError(res, {
+      statusCode: error.statusCode || 500,
+      message: error.message || 'Failed to delete all team members.',
+    });
+  }
+};
+
 module.exports = {
   createTeamMember,
+  deleteAllTeamMembers,
   deleteTeamMember,
   getTeam,
   getTeamDetail,

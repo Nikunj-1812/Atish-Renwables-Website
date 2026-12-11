@@ -98,6 +98,11 @@ export const api = {
       method: 'DELETE',
     }),
 
+  deleteAllLeads: () =>
+    request('/leads', {
+      method: 'DELETE',
+    }),
+
   exportLeadsCsv: (params) => {
     const searchParams = new URLSearchParams();
     Object.entries(params || {}).forEach(([key, value]) => {
@@ -156,6 +161,11 @@ export const api = {
       method: 'DELETE',
     }),
 
+  deleteAllProjects: () =>
+    request('/projects', {
+      method: 'DELETE',
+    }),
+
   seedDefaultProjects: () =>
     request('/projects/seed-defaults', {
       method: 'POST',
@@ -188,6 +198,11 @@ export const api = {
 
   deleteTeamMember: (id) =>
     request(`/team/${id}`, {
+      method: 'DELETE',
+    }),
+
+  deleteAllTeamMembers: () =>
+    request('/team', {
       method: 'DELETE',
     }),
 };

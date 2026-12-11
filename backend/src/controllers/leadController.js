@@ -5,6 +5,7 @@ const {
   getLeadStats,
   updateLeadById,
   deleteLeadById,
+  deleteAllLeads: deleteAllLeadRecords,
   getLeadsForExport,
 } = require('../services/leadService');
 const { sendError, sendSuccess } = require('../utils/apiResponse');
@@ -234,7 +235,24 @@ const exportLeads = async (req, res) => {
   }
 };
 
+const deleteAllLeads = async (req, res) => {
+  try {
+    const result = await deleteAllLeadRecords();
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: `Deleted ${result.deletedCount} lead(s) successfully.`,
+      data: result,
+    });
+  } catch (error) {
+    return sendError(res, {
+      statusCode: error.statusCode || 500,
+      message: error.message || 'Failed to delete all leads.',
+    });
+  }
+};
+
 module.exports = {
+  deleteAllLeads,
   exportLeads,
   getAllLeads,
   getLeadDashboardStats,

@@ -2,6 +2,7 @@ const express = require('express');
 
 const {
   createProject,
+  deleteAllProjects,
   deleteProject,
   getProjectDetail,
   getProjects,
@@ -19,6 +20,7 @@ router.use(protect);
 
 router.post('/seed-defaults', seedDefaultProjects);
 router.post('/', createProject);
+router.delete('/', deleteAllProjects);
 router.patch('/:id', updateProject);
 router.delete('/:id', deleteProject);
 

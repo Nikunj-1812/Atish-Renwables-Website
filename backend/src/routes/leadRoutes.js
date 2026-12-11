@@ -6,6 +6,7 @@ const {
 	getLeadDetail,
 	updateLead,
 	deleteLead,
+	deleteAllLeads,
 	exportLeads,
 } = require('../controllers/leadController');
 const { protect } = require('../middleware/authMiddleware');
@@ -17,6 +18,7 @@ router.use(protect);
 router.get('/stats', getLeadDashboardStats);
 router.get('/export', exportLeads);
 router.get('/', getAllLeads);
+router.delete('/', deleteAllLeads);
 router.get('/:id', getLeadDetail);
 router.put('/:id/status', updateLead);
 router.patch('/:id', updateLead);

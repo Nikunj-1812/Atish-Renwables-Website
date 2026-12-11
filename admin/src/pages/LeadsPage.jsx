@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, Trash2 } from 'lucide-react';
 import AdminLayout from '../layout/AdminLayout';
 import { SkeletonTable } from '../components/Skeleton';
 import ConfirmModal from '../components/ConfirmModal';
@@ -31,6 +31,8 @@ export default function LeadsPage() {
   const [savingLead, setSavingLead] = useState(false);
   const [updatingId, setUpdatingId] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState('');
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const [deletingAll, setDeletingAll] = useState(false);
 
   const query = useMemo(
     () => ({ ...filters, page, limit: 10, sortBy, sortOrder }),
@@ -103,6 +105,21 @@ export default function LeadsPage() {
     }
   };
 
+  const confirmDeleteAllLeads = async () => {
+    setDeletingAll(true);
+    setError('');
+    try {
+      await api.deleteAllLeads();
+      setConfirmDeleteAll(false);
+      setPage(1);
+      await fetchLeads();
+    } catch (err) {
+      setError(err.message || 'Failed to delete all leads.');
+    } finally {
+      setDeletingAll(false);
+    }
+  };
+
   const handleSaveLead = async (payload) => {
     if (!selectedLead?._id) {
       return;
@@ -141,14 +158,26 @@ export default function LeadsPage() {
     <AdminLayout title="Leads" subtitle="Search, filter, update and export your CRM leads">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-slate-500">Manage and track lead lifecycle efficiently.</p>
-        <button
-          type="button"
-          onClick={handleExport}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-        >
-          <Download size={14} />
-          Export CSV
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {!loading && leadsData.leads.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteAll(true)}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50"
+            >
+              <Trash2 size={14} aria-hidden="true" />
+              Delete All
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={handleExport}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+          >
+            <Download size={14} aria-hidden="true" />
+            Export CSV
+          </button>
+        </div>
       </div>
 
       <LeadFilters
@@ -201,6 +230,16 @@ export default function LeadsPage() {
         loading={Boolean(confirmDeleteId && updatingId === confirmDeleteId)}
         onConfirm={confirmDeleteLead}
         onCancel={() => setConfirmDeleteId('')}
+      />
+
+      <ConfirmModal
+        open={confirmDeleteAll}
+        title="Delete all leads?"
+        message="All leads in the CRM will be permanently deleted. This action cannot be undone."
+        confirmLabel="Delete All Leads"
+        loading={deletingAll}
+        onConfirm={confirmDeleteAllLeads}
+        onCancel={() => setConfirmDeleteAll(false)}
       />
     </AdminLayout>
   );

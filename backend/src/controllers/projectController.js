@@ -1,5 +1,6 @@
 const {
   createProject: createProjectRecord,
+  deleteAllProjects: deleteAllProjectRecords,
   deleteProject: deleteProjectRecord,
   getProjectById,
   listProjects,
@@ -234,8 +235,25 @@ const seedDefaultProjects = async (req, res) => {
   }
 };
 
+const deleteAllProjects = async (req, res) => {
+  try {
+    const result = await deleteAllProjectRecords();
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: `Deleted ${result.deletedCount} project(s) successfully.`,
+      data: result,
+    });
+  } catch (error) {
+    return sendError(res, {
+      statusCode: error.statusCode || 500,
+      message: error.message || 'Failed to delete all projects.',
+    });
+  }
+};
+
 module.exports = {
   createProject,
+  deleteAllProjects,
   deleteProject,
   getProjectDetail,
   getProjects,

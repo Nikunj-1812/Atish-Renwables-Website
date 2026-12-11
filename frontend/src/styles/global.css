@@ -3532,3 +3532,24 @@ main {
     width: min(1280px, calc(100% - 24px));
   }
 }
+
+
+/* ─── Mobile-First Overflow & Touch-Target Hardening (320px–768px) ──────────── */
+.form-card,
+.calc-results-panel,
+.calc-input-card,
+.panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 540px) {
+  .btn,
+  .chip {
+    min-height: 44px;
+  }
+
+  .calc-results-grid {
+    grid-template-columns: 1fr;
+  }
+}

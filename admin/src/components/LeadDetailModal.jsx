@@ -61,13 +61,13 @@ export default function LeadDetailModal({ lead, open, onClose, onSave, saving })
         </div>
 
         <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm sm:grid-cols-2">
-          <p><span className="font-semibold">Name:</span> {lead.name}</p>
-          <p><span className="font-semibold">Phone:</span> {lead.phone}</p>
-          <p><span className="font-semibold">Email:</span> {lead.email}</p>
-          <p><span className="font-semibold">City:</span> {lead.city}</p>
+          <p className="break-words"><span className="font-semibold">Name:</span> {lead.name}</p>
+          <p className="break-all"><span className="font-semibold">Phone:</span> {lead.phone}</p>
+          <p className="break-all"><span className="font-semibold">Email:</span> {lead.email}</p>
+          <p className="break-words"><span className="font-semibold">City:</span> {lead.city}</p>
           <p className="capitalize"><span className="font-semibold">Requirement:</span> {lead.requirement}</p>
           <p><span className="font-semibold">Monthly Bill:</span> {lead.monthlyBill ?? '-'}</p>
-          <p className="sm:col-span-2"><span className="font-semibold">Message:</span> {lead.message || '-'}</p>
+          <p className="break-words sm:col-span-2"><span className="font-semibold">Message:</span> {lead.message || '-'}</p>
           <p className="sm:col-span-2"><span className="font-semibold">Current Status:</span> <StatusBadge status={lead.status} /></p>
         </div>
 

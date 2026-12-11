@@ -272,7 +272,14 @@ const deleteLeadById = async ({ id }) => {
 	return Lead.findByIdAndDelete(id);
 };
 
+const deleteAllLeads = async () => {
+	requireDbConnected();
+	const result = await Lead.deleteMany({});
+	return { deletedCount: result.deletedCount || 0 };
+};
+
 module.exports = {
+  deleteAllLeads,
   deleteLeadById,
   getLeadById,
   getLeadStats,

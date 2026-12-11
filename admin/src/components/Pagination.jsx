@@ -4,7 +4,7 @@ export default function Pagination({ page, totalPages, onPageChange }) {
   }
 
   return (
-    <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3">
       <p className="text-sm text-slate-500">
         Page {page} of {totalPages}
       </p>
@@ -13,7 +13,7 @@ export default function Pagination({ page, totalPages, onPageChange }) {
           type="button"
           onClick={() => onPageChange(Math.max(1, page - 1))}
           disabled={page <= 1}
-          className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-[40px] rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Previous
         </button>
@@ -21,7 +21,7 @@ export default function Pagination({ page, totalPages, onPageChange }) {
           type="button"
           onClick={() => onPageChange(Math.min(totalPages, page + 1))}
           disabled={page >= totalPages}
-          className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-[40px] rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Next
         </button>

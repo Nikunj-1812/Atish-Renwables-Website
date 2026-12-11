@@ -1,7 +1,7 @@
 const fs = require('fs/promises');
 const path = require('path');
 const crypto = require('crypto');
-const { cloudinary, isCloudinaryConfigured } = require('../config/cloudinary');
+const { cloudinary, configureCloudinary, isCloudinaryConfigured } = require('../config/cloudinary');
 const { sendError, sendSuccess } = require('../utils/apiResponse');
 const { MIME_TO_EXT, detectImageMimeFromMagicBytes } = require('../utils/sanitize');
 
@@ -51,6 +51,7 @@ const uploadImage = async (req, res) => {
       });
     }
 
+    configureCloudinary();
     const base64Image = `data:${detectedMime};base64,${req.file.buffer.toString('base64')}`;
 
     const result = await cloudinary.uploader.upload(base64Image, {

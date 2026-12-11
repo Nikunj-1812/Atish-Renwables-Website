@@ -4,9 +4,9 @@ import { BRAND_INFO, SITE_URL } from '../config/siteConfig';
 
 const ROUTE_SEO = {
   '/': {
-    title: 'Atish Renewables | Solar EPC Solutions in India',
+    title: 'Atish Renewables — Raise Your Green Energy | Solar EPC Solutions',
     description:
-      'Industrial, commercial, and residential solar EPC engineering, installation, and maintenance by Atish Renewables in Vadodara, Gujarat.',
+      '"Switch to Solar. Power Your Future with Clean Energy." Turnkey industrial, commercial, and residential solar EPC engineering, 30-year ROI calculator, and site assessments in Vadodara, Gujarat.',
   },
   '/services': {
     title: 'Solar EPC Services | Atish Renewables',
@@ -91,7 +91,7 @@ export default function SeoHead() {
     upsertMeta('property', 'og:title', meta.title);
     upsertMeta('property', 'og:description', meta.description);
     upsertMeta('property', 'og:url', canonicalUrl);
-    upsertMeta('name', 'twitter:card', 'summary_large_image');
+    upsertMeta('name', 'twitter:card', 'summary');
     upsertMeta('name', 'twitter:title', meta.title);
     upsertMeta('name', 'twitter:description', meta.description);
     upsertLink('canonical', canonicalUrl);

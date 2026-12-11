@@ -1,4 +1,4 @@
-import { ArrowDownUp, Eye, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowDownUp, ArrowUp, Eye, Trash2 } from 'lucide-react';
 import StatusBadge from './StatusBadge';
 
 const columns = [
@@ -27,9 +27,9 @@ export default function LeadTable({ leads, sortBy, sortOrder, onSort, onView, on
                 >
                   {column.label}
                   {sortBy === column.key ? (
-                    <span>{sortOrder === 'asc' ? '↑' : '↓'}</span>
+                    sortOrder === 'asc' ? <ArrowUp size={13} aria-hidden="true" /> : <ArrowDown size={13} aria-hidden="true" />
                   ) : (
-                    <ArrowDownUp size={13} />
+                    <ArrowDownUp size={13} aria-hidden="true" />
                   )}
                 </button>
               </th>

@@ -11,7 +11,9 @@ export const API_URL = normalizeApiUrl(
   import.meta.env.VITE_API_URL || import.meta.env.VITE_ADMIN_API_URL || '/api'
 );
 
-export const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://www.atishrenewables.com';
+export const SITE_URL = (
+  import.meta.env.VITE_SITE_URL || 'https://atish-renwables-website.vercel.app'
+).replace(/\/+$/, '');
 
 export const BRAND_INFO = {
   name: 'Atish Renewables',

@@ -21,6 +21,7 @@ import {
   Leaf,
   Award,
   Loader2,
+  Check,
   CheckCircle,
 } from 'lucide-react';
 import SectionHeading from './SectionHeading';
@@ -1267,8 +1268,8 @@ export default function Calculator() {
                         minWidth: '150px',
                       }}
                     >
-                      <Mail size={16} />
-                      {emailSending ? 'Sending PDF…' : emailSent ? 'Email Dispatched ✓' : 'Email PDF Report'}
+                      {emailSent ? <Check size={16} aria-hidden="true" /> : <Mail size={16} aria-hidden="true" />}
+                      {emailSending ? 'Sending PDF…' : emailSent ? 'Email Dispatched' : 'Email PDF Report'}
                     </button>
                   )}
 

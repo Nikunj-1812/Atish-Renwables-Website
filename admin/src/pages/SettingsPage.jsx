@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import AdminLayout from "../layout/AdminLayout";
 import { API_BASE_URL } from '../config/constants';
 
@@ -25,8 +26,12 @@ export default function SettingsPage() {
 
           <div className="rounded-xl bg-slate-50 p-3">
             <p className="font-semibold text-slate-700">Lead Status Workflow</p>
-            <p className="mt-1 text-slate-600">
-              New → In Progress → Converted / Rejected
+            <p className="mt-1 inline-flex flex-wrap items-center gap-1.5 text-slate-600">
+              <span>New</span>
+              <ArrowRight size={14} aria-hidden="true" />
+              <span>In Progress</span>
+              <ArrowRight size={14} aria-hidden="true" />
+              <span>Converted / Rejected</span>
             </p>
           </div>
         </div>

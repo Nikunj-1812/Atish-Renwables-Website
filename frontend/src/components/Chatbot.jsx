@@ -8,26 +8,17 @@ const WA_BASE = `https://wa.me/${BRAND_INFO.whatsappNumber}`;
 
 const initialBotMessage = `Hi! I'm Atish Solar Assistant — I can help with solar estimates and a free consultation. May I know your name?`;
 
-function WhatsAppIcon({ size = 18 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-      <path d="M12 2.25C6.615 2.25 2.25 6.615 2.25 12c0 1.99.522 3.847 1.432 5.48L2.25 21.75l4.532-1.396A9.718 9.718 0 0 0 12 21.75c5.385 0 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Z" fill="#25D366" />
-      <path d="M17.1 14.35c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.18.2-.36.22-.66.07-.3-.15-1.27-.47-2.42-1.48-.9-.8-1.5-1.78-1.68-2.08-.18-.3-.02-.46.13-.61.13-.13.3-.36.45-.54.15-.18.2-.3.3-.5.1-.2 0-.37-.02-.52-.02-.15-.67-1.62-.92-2.22-.24-.58-.48-.5-.66-.51-.17-.01-.37-.01-.57-.01s-.52.07-.79.37c-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.86 1.21 3.06.15.2 2.08 3.35 5.04 4.7 2.96 1.36 2.96.91 3.49.85.53-.06 1.72-.7 1.97-1.38.25-.68.25-1.26.175-1.38-.08-.12-.28-.2-.58-.35Z" fill="#fff" />
-    </svg>
-  );
-}
-
 // Quick-action buttons shown after askRoof step
 function QuickActions({ onWhatsApp, onCall, open }) {
   const tabVal = open ? 0 : -1;
   return (
     <div className="chatbot-quick-actions">
       <button className="chatbot-qa-btn chatbot-qa-btn--wa" onClick={onWhatsApp} aria-label="Continue on WhatsApp" tabIndex={tabVal}>
-        <WhatsAppIcon size={16} />
+        <MessageCircle size={16} aria-hidden="true" />
         WhatsApp
       </button>
       <button className="chatbot-qa-btn chatbot-qa-btn--call" onClick={onCall} aria-label="Call now" tabIndex={tabVal}>
-        <Phone size={15} />
+        <Phone size={15} aria-hidden="true" />
         Call Now
       </button>
     </div>

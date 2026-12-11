@@ -1,6 +1,51 @@
+import { useEffect, useState } from 'react';
 import { ArrowDownToLine, ArrowRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import Button from './Button';
+
+function AnimatedStatValue({ value }) {
+  const shouldReduceMotion = useReducedMotion();
+  const raw = String(value ?? '');
+  const match = raw.match(/^([^0-9]*)([0-9]+(?:\.[0-9]+)?)(.*)$/);
+  const target = match ? Number(match[2]) : null;
+  const decimals = match && match[2].includes('.') ? match[2].split('.')[1].length : 0;
+  const prefix = match ? match[1] : '';
+  const suffix = match ? match[3] : '';
+
+  const [displayValue, setDisplayValue] = useState(() =>
+    shouldReduceMotion || target === null ? raw : `${prefix}${(0).toFixed(decimals)}${suffix}`
+  );
+
+  useEffect(() => {
+    if (shouldReduceMotion || target === null) {
+      setDisplayValue(raw);
+      return undefined;
+    }
+
+    const duration = 1200;
+    let rafId = 0;
+    const startTime = performance.now();
+
+    const tick = (now) => {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = target * eased;
+      const formatted = decimals > 0 ? current.toFixed(decimals) : String(Math.round(current));
+      setDisplayValue(`${prefix}${formatted}${suffix}`);
+
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        setDisplayValue(raw);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [raw, target, decimals, prefix, suffix, shouldReduceMotion]);
+
+  return displayValue;
+}
 
 // Stagger animation for stat cards
 const statsContainer = {
@@ -62,7 +107,14 @@ export default function HeroSection({
                     download={action.download}
                     variant={action.variant ?? 'primary'}
                   >
-                    {action.label}
+                    {action.mobileLabel ? (
+                      <>
+                        <span className="hero-btn-label--desktop">{action.label}</span>
+                        <span className="hero-btn-label--mobile">{action.mobileLabel}</span>
+                      </>
+                    ) : (
+                      action.label
+                    )}
                     {action.icon === 'arrow' ? <ArrowRight size={16} /> : null}
                     {action.icon === 'download' ? <ArrowDownToLine size={16} /> : null}
                   </Button>
@@ -89,7 +141,9 @@ export default function HeroSection({
                       transition: { type: 'spring', stiffness: 320, damping: 20 },
                     }}
                   >
-                    <strong className="hero-stat__value">{stat.value}</strong>
+                    <strong className="hero-stat__value">
+                      <AnimatedStatValue value={stat.value} />
+                    </strong>
                     <span className="hero-stat__label">{stat.label}</span>
                   </motion.div>
               ))}

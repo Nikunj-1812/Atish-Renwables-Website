@@ -1446,6 +1446,25 @@ main {
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
+  margin-top: 14px;
+}
+
+.hero-btn-label--mobile {
+  display: none;
+}
+
+.hero-stat__value {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .hero-btn-label--desktop {
+    display: none;
+  }
+
+  .hero-btn-label--mobile {
+    display: inline;
+  }
 }
 
 .hero__actions .btn {
@@ -3216,6 +3235,7 @@ main {
     gap: 8px;
     width: 100%;
     max-width: 560px;
+    margin-top: 18px;
   }
 
   .hero__actions .btn {

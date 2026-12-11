@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MessageCircle, Phone, X } from 'lucide-react';
+import { MessageCircleMore, Phone, X } from 'lucide-react';
+import WhatsAppIcon from './WhatsAppIcon';
 import { submitContactForm } from '../utils/api';
 import { BRAND_INFO } from '../config/siteConfig';
 
@@ -14,7 +15,7 @@ function QuickActions({ onWhatsApp, onCall, open }) {
   return (
     <div className="chatbot-quick-actions">
       <button className="chatbot-qa-btn chatbot-qa-btn--wa" onClick={onWhatsApp} aria-label="Continue on WhatsApp" tabIndex={tabVal}>
-        <MessageCircle size={16} aria-hidden="true" />
+        <WhatsAppIcon size={16} />
         WhatsApp
       </button>
       <button className="chatbot-qa-btn chatbot-qa-btn--call" onClick={onCall} aria-label="Call now" tabIndex={tabVal}>
@@ -164,7 +165,7 @@ export default function Chatbot() {
     <div className={`chatbot-root ${open ? 'chatbot-open' : ''}`}>
       {!open && (
         <button aria-label="Open chat" className="chatbot-button" onClick={toggleChat}>
-          <MessageCircle size={20} />
+          <MessageCircleMore size={20} aria-hidden="true" />
         </button>
       )}
 

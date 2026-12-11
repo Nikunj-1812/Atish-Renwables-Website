@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Factory, BriefcaseBusiness, Home, Mail, MessageCircle } from 'lucide-react';
+import { Factory, BriefcaseBusiness, Home, Mail } from 'lucide-react';
+import WhatsAppIcon from './WhatsAppIcon';
 import SectionHeading from './SectionHeading';
 import { contactMethods } from '../data/siteData';
 import { BRAND_INFO } from '../config/siteConfig';
@@ -164,7 +165,7 @@ export default function ContactForm() {
                   justifyContent: 'center',
                 }}
               >
-                <MessageCircle size={18} aria-hidden="true" />
+                <WhatsAppIcon size={18} />
                 Chat on WhatsApp
               </a>
             </div>

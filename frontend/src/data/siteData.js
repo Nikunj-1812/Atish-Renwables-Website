@@ -1,4 +1,5 @@
-import { Facebook, Instagram, Linkedin, MessageCircle, Phone, Mail, MapPin, Settings2, SunMedium, Zap, CheckCircle2, Factory, BriefcaseBusiness, Home, Wrench, Gauge, BadgeCheck, Clock3, ArrowRight, PanelTop, Sparkles, Users, Layers3 } from 'lucide-react';
+import { Facebook, Instagram, Linkedin, Phone, Mail, MapPin, Settings2, SunMedium, Zap, CheckCircle2, Factory, BriefcaseBusiness, Home, Wrench, Gauge, BadgeCheck, Clock3, ArrowRight, PanelTop, Sparkles, Users, Layers3 } from 'lucide-react';
+import WhatsAppIcon from '../components/WhatsAppIcon';
 import { BRAND_INFO } from '../config/siteConfig';
 
 export const navLinks = [
@@ -15,7 +16,7 @@ export const socialLinks = [
   { label: 'Facebook', href: BRAND_INFO.socials.facebook, icon: Facebook },
   { label: 'LinkedIn', href: BRAND_INFO.socials.linkedin, icon: Linkedin },
   { label: 'Email', href: `mailto:${BRAND_INFO.email}`, icon: Mail },
-  { label: 'WhatsApp', href: `https://wa.me/${BRAND_INFO.whatsappNumber}?text=Hi%20Atish%20Renewables%20%F0%9F%8C%9E%2C%20I%27m%20interested%20in%20your%20solar%20solutions.`, icon: MessageCircle },
+  { label: 'WhatsApp', href: `https://wa.me/${BRAND_INFO.whatsappNumber}?text=Hi%20Atish%20Renewables%20%F0%9F%8C%9E%2C%20I%27m%20interested%20in%20your%20solar%20solutions.`, icon: WhatsAppIcon },
 ];
 
 export const heroStats = [

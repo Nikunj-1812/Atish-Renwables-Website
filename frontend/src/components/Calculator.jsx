@@ -25,6 +25,7 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import SectionHeading from './SectionHeading';
+import WhatsAppIcon from './WhatsAppIcon';
 import { sectionMotion, staggerContainer, staggerItem, hoverLift } from '../utils/motion';
 import { calculateSolarEstimate, emailSolarReport, API_URL } from '../utils/api';
 import { BRAND_INFO } from '../config/siteConfig';
@@ -1248,7 +1249,7 @@ export default function Calculator() {
                       minWidth: '150px',
                     }}
                   >
-                    <Share2 size={16} />
+                    <WhatsAppIcon size={16} />
                     WhatsApp Summary
                   </a>
 

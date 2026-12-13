@@ -7,7 +7,7 @@ export default function NotFound() {
       <div className="container" style={{ maxWidth: 640, textAlign: 'center' }}>
         <div className="panel" style={{ padding: '40px 24px', display: 'grid', gap: 16, justifyItems: 'center' }}>
           <span className="section-eyebrow">404</span>
-          <h1 className="section-title" style={{ margin: 0 }}>Page not found</h1>
+          <h1 className="section-title" style={{ margin: 0 }}>Page Not Found</h1>
           <p className="text-muted" style={{ margin: 0 }}>
             The page you requested does not exist or may have moved. Use the links below to continue exploring Atish Renewables.
           </p>

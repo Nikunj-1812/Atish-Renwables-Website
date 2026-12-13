@@ -24,7 +24,7 @@ export const BRAND_INFO = {
   email: 'atishrenewables@gmail.com',
   address: 'Atish Renewables, Raama Esquire, SF-14, Laxmipura, Gotri, Vadodara, Gujarat 390020',
   mapUrl: 'https://maps.google.com/?q=Atish+Renewables,+Raama+Esquire,+SF-14,+Laxmipura,+Gotri,+Vadodara,+Gujarat+390020',
-  hours: 'Morning 9:00 AM to Evening 6:00 PM',
+  hours: '9:00 AM to 6:00 PM',
   socials: {
     instagram: 'https://www.instagram.com/atishrenewablesin/',
     facebook: 'https://www.facebook.com/AtishRenewablesIn/',

@@ -63,8 +63,8 @@ export default function Services() {
     >
       <HeroSection
         eyebrow="Services"
-        title="Our solar services"
-        copy="Industrial EPC, commercial rooftops, and residential solutions designed for efficiency, reliability, and long-term savings."
+        title="Our Solar Services"
+        copy="Residential solutions, commercial rooftops and industrial EPC designed for efficiency, reliability and long-term savings."
         image={ServiceImg}
         isHomePage={false}
       />

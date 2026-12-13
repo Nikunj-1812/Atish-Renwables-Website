@@ -89,7 +89,7 @@ const defaultProjects = [
     district: 'Ahmedabad',
     category: 'industrial',
     systemSizeKw: 10000,
-    description: 'A large-scale ground-mounted installation built with bifacal modules and single-axis trackers to maximize yield.',
+    description: 'A large-scale ground-mounted installation built with bifacial modules and single-axis trackers to maximize yield.',
     caseStudy: '',
     imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBskYFI-VdwFZTEG3XqipEec3An4I6EE6U9qe6AvqOSBnrEzhRMPjmr4ymrg1ydiHUsK4gLk4cMP2h6njFuXv6CvnWThUQ1UM5CSDjeQrY33gpyfyH0br2uGMEJjrIAQQwZYDC8zaezmaKFuj42YxtQZ76zr2hS5f85jFo9o_Y_en8rip49vGC_N3VIh3-e1T27ICe99iLhba_I4Q28GdUDNPRck1BmEtVf8MZe6TP3Vk2whCnv0uNe_awNWBomySflm1TNOvelpUN5',
     isMegaProject: true,

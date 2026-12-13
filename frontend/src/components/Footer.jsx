@@ -38,8 +38,8 @@ export default function Footer() {
               </span>
             </Link>
             <p className="footer__text">
-              Engineering sustainable futures through world-class solar EPC solutions for industrial,
-              commercial, and residential sectors.
+              Engineering sustainable futures through world-class solar EPC solutions for residential,
+              commercial and industrial sectors.
             </p>
             <div className="footer__social">
               {socialLinks.map(({ label, href, icon: Icon }) => (

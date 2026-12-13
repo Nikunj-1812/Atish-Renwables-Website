@@ -31,7 +31,7 @@ export default function Projects() {
       }
     } else if (!projects) {
       setProjects(fallbackProjects);
-      setFetchError('Showing showcase projects while live project catalog reconnects.');
+      setFetchError('Showing showcase projects while the live project catalog reconnects.');
     }
     setLoading(false);
   }, [projects]);
@@ -61,8 +61,8 @@ export default function Projects() {
     >
       <HeroSection
         eyebrow="Portfolio"
-        title="Our solar projects"
-        copy="A curated look at installations delivered for industrial, commercial, and residential clients across India."
+        title="Our Solar Projects"
+        copy="A curated look at installations delivered for residential, commercial and industrial clients across India."
         image="/projects.webp"
         isHomePage={false}
       />

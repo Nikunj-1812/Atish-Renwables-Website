@@ -30,7 +30,7 @@ export default function WhyChooseSection() {
   return (
     <motion.section className="section section--tight" {...sectionMotion}>
       <div className="container">
-        <SectionHeading eyebrow="Why Choose Us" title="Why Choose Us" />
+        <SectionHeading eyebrow="Our Advantage" title="Why Choose Us" />
 
         <motion.div
           className="benefit-grid"

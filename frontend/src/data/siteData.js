@@ -16,32 +16,32 @@ export const socialLinks = [
   { label: 'Facebook', href: BRAND_INFO.socials.facebook, icon: Facebook },
   { label: 'LinkedIn', href: BRAND_INFO.socials.linkedin, icon: Linkedin },
   { label: 'Email', href: `mailto:${BRAND_INFO.email}`, icon: Mail },
-  { label: 'WhatsApp', href: `https://wa.me/${BRAND_INFO.whatsappNumber}?text=Hi%20Atish%20Renewables%20%F0%9F%8C%9E%2C%20I%27m%20interested%20in%20your%20solar%20solutions.`, icon: WhatsAppIcon },
+  { label: 'WhatsApp', href: `https://wa.me/${BRAND_INFO.whatsappNumber}?text=Hi%20Atish%20Renewables%2C%20I%27m%20interested%20in%20your%20solar%20solutions.`, icon: WhatsAppIcon },
 ];
 
 export const heroStats = [
-  { value: '5+', label: 'Years Experience', icon: 'award' },
-  { value: '500+', label: 'Projects Delivered', icon: 'zap' },
-  { value: '2.5+ MW', label: 'Installed Capacity', icon: 'sun' },
+  { value: '5 Years', label: 'Free Maintenance', icon: 'award' },
+  { value: '100%', label: 'Customer Satisfaction ', icon: 'zap' },
+  { value: '30+ Years', label: 'Performance', icon: 'sun' },
 ];
 
 export const aboutHighlights = [
-  '5+ years of field-tested EPC delivery',
-  '500+ successful solar installations',
-  'End-to-end engineering, procurement, and commissioning',
-  'Dedicated support through commissioning and beyond',
+  '5+ Years of Field-Tested EPC Experience',
+  '500+ Successful Solar Installations',
+  'End-to-End Engineering, Procurement and Commissioning',
+  'Dedicated Support from Installation to Commissioning and Beyond',
 ];
 
 export const whyUs = [
   {
     icon: Gauge,
     title: 'High Efficiency Systems',
-    text: 'High-output modules, smart inverters, and optimized layouts for better ROI.',
+    text: 'High-output modules, smart inverters and optimized layouts for better ROI.',
   },
   {
     icon: Users,
     title: 'Expert Engineering',
-    text: 'Seasoned EPC teams that handle design, procurement, execution, and handover.',
+    text: 'Seasoned EPC teams that handle design, procurement, execution and handover.',
   },
   {
     icon: BadgeCheck,
@@ -51,7 +51,7 @@ export const whyUs = [
   {
     icon: Layers3,
     title: 'Long-Term Support',
-    text: 'Monitoring, maintenance, and technical support that continues after go-live.',
+    text: 'Monitoring, maintenance and technical support that continues after go-live.',
   },
 ];
 
@@ -59,43 +59,27 @@ export const processSteps = [
   {
     icon: Sparkles,
     title: 'Planning',
-    text: 'Site assessment, system sizing, and design packages tailored to your location.',
+    text: 'Site assessment, system sizing and design packages tailored to your location.',
     image:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDB7lRt-g7iAnIMZH4LCwHpVo4Mq--H1WVHLYfn5NNK71jRQ-2mD9l9nqVCrHX1LTr_SMbzvBBOHBq8vjvJwCcM3BUC8TZvAdyt80WINmmF5JEZSnD5t9SMnn3fibBbJ46AoXdDV0kKombKgARmNf_Ly20RCfkqAN9FTpiTdUAE-9S6ZbUT1ssZCc87xijmPLBHI6M5TZCxb9qLTiq4x2V9VoNslgRk5FR_1j_4FipJ4Xnbud33UFJ8cplMM_w2RAEBsYW4mP9L0tWT',
   },
   {
     icon: Factory,
     title: 'Installation',
-    text: 'Clean execution, rigorous safety, and seamless commissioning with certified teams.',
+    text: 'Clean execution, rigorous safety and seamless commissioning with certified teams.',
     image:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuAwM_Mqc0AAQaRfeS18-Lq4x_o0lw5LTabJz-NwU0vvIfaACZC6HApza0NaGQNaDd_Ai5RbbcrjMZ60tDZKKpJoT13v3an5YXWIiNdwlXpFhTDnMlR058MuNuvxTeTJog6o0YO6i1tDD6kiY32R-HMDC-H9EFNY8b2wF8eatFleOYWs40U26ziUEvKA4f9PZwyaKmbPW17kMttM88DUK-9ZhMAuyWFG3NpR_da3lemfL-6qRqI1WSaMAKsxdLXvgVy_fY3onVcUupQB',
   },
   {
     icon: Settings2,
     title: 'Support',
-    text: 'Monitoring, maintenance, and quick-response support for consistent performance.',
+    text: 'Monitoring, maintenance and quick-response support for consistent performance.',
     image:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuAAdypSsqvgU_hQBlFLfBfCCw5Sb4JGDUaGwUr-Ocy3Ix45XWDq-TMH7KohGI4rAlG9h6kVa37LLFWbpKOGUroT6VvXHT0gKyealMMBOxegfWdjKKdB7M21MDiCnVa1MuNjpcZ3sr41eBZXj4EBwWnNV0k8C8fXhUADvGq_-TEd4iUIB8BiQyGwowfYe9Zw6oOu9nGMdgfgPyNnW0-rqT7F_O8wOnR5Qu5gwyyNSURYQOTQq6zte4rThldeV6y_gK5CmBHLC1rTrcrN',
   },
 ];
 
 export const services = [
-  {
-    icon: Factory,
-    tag: 'Industrial',
-    title: 'Industrial EPC Solutions',
-    text: 'Utility-scale solar power systems designed for maximum output and grid stability.',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDC80H6Yy38t-Yi6eQ8Bl1rBJxCcveJEpZc7foTdfjktGdq5DLG25U-oPO5X6Dk2eIlDh4V4cFrtzbylStq8f2nCreQ9CKtJbUdCypsQN3lz8JyXgHQWJn5SH4KeZOXfAWXeb5rIS4sZtiA00PgfD6Qu_dY2ef0NE7i2Jd2FA_WXIO9YgCNG_E0zIhAK5YbMf1h19N0Di9ahfWcn3JBPoGk7vewGdRiLO4XphwWLAK1_f8bKyxRkGBE0y3sC2GCRdL7F4jCGVfFPfG5',
-  },
-  {
-    icon: BriefcaseBusiness,
-    tag: 'Commercial',
-    title: 'Commercial Solar Systems',
-    text: 'Rooftop and canopy systems that reduce operational cost without interrupting operations.',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDmfvh8hKggLxOFfXsUokUM3tn5ttFJEua7iuA8JsFXRzcwgMnnf7JY5_abvHuaTYdDikuwcQl09hrZf8tZMylqNku7kZ1Q9gc-PqfJvDC_uirxhdDn-0XDto_ambiivgMllxU8nHZEc383-y8ZIBj3l4bwGC7ynUksuRK27Gvq3c_EVOEA-ptNxRdZnbZyKtPCha8Odb_fCqJ2gpWBrzEC3YMR5MwsShZIjuRJAzeOBIrVcui-1B-SNhMW4hogzqHaQ5zQqm1mK-8V',
-  },
   {
     icon: Home,
     tag: 'Residential',
@@ -104,9 +88,25 @@ export const services = [
     image:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuASunowe_X29v0VSdTRgeS7Kdxso3Ca5Br8S_VqHs7DzjlV4JgT-kkUf9xOsBnWQ2oqHGuBR8oVMmX-z7xXrEPwQ-_4jrFhNH5aBX4XXRDeY06Pji2sgrmPp4ZQJAiHbq7iFyyTZEdEAu8PT8mDa_PG3nA5D2CKumkDLS9rK0bfd4y-ROsMyt1HqZs2qqqLw3PJU17LB-JwtHV-hd40iy0uCne-VJkswjuM3t5qecuUxf8D6gg-t_i8qfcqgA0hFYG1TbaVpxMG2viy',
   },
+  {
+    icon: BriefcaseBusiness,
+    tag: 'Commercial',
+    title: 'Commercial Solar Systems',
+    text: 'Rooftop and canopy systems that lower operating costs without disrupting daily business.',
+    image:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDmfvh8hKggLxOFfXsUokUM3tn5ttFJEua7iuA8JsFXRzcwgMnnf7JY5_abvHuaTYdDikuwcQl09hrZf8tZMylqNku7kZ1Q9gc-PqfJvDC_uirxhdDn-0XDto_ambiivgMllxU8nHZEc383-y8ZIBj3l4bwGC7ynUksuRK27Gvq3c_EVOEA-ptNxRdZnbZyKtPCha8Odb_fCqJ2gpWBrzEC3YMR5MwsShZIjuRJAzeOBIrVcui-1B-SNhMW4hogzqHaQ5zQqm1mK-8V',
+  },
+  {
+    icon: Factory,
+    tag: 'Industrial',
+    title: 'Industrial EPC Solutions',
+    text: 'Utility-scale solar power systems designed for maximum output and grid stability.',
+    image:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDC80H6Yy38t-Yi6eQ8Bl1rBJxCcveJEpZc7foTdfjktGdq5DLG25U-oPO5X6Dk2eIlDh4V4cFrtzbylStq8f2nCreQ9CKtJbUdCypsQN3lz8JyXgHQWJn5SH4KeZOXfAWXeb5rIS4sZtiA00PgfD6Qu_dY2ef0NE7i2Jd2FA_WXIO9YgCNG_E0zIhAK5YbMf1h19N0Di9ahfWcn3JBPoGk7vewGdRiLO4XphwWLAK1_f8bKyxRkGBE0y3sC2GCRdL7F4jCGVfFPfG5',
+  },
 ];
 
-export const projectFilters = ['All', 'Mega', 'Industrial', 'Commercial', 'Residential'];
+export const projectFilters = ['All', 'Residential', 'Commercial', 'Industrial', 'Mega'];
 
 export const featuredProject = {
   title: 'Mega Solar Park X',

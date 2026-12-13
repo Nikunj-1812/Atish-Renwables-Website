@@ -6,8 +6,8 @@ export default function Contact() {
     <>
       <HeroSection
         eyebrow="Contact"
-        title="Get in touch"
-        copy="Tell us your solar requirement and the team will respond with the right next step, whether it is a residential rooftop or a large EPC project."
+        title="Get in Touch"
+        copy="Share your solar requirements and our team will guide you on the right next step, whether for a residential rooftop or an industrial EPC project."
         image="/contact.webp"
         isHomePage={false}
       />

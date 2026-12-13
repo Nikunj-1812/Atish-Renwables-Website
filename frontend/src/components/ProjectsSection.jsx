@@ -26,6 +26,19 @@ const cardVariants = {
 
 const normCat = (val) => String(val || '').trim().toLowerCase();
 
+const CATEGORY_ORDER = {
+  residential: 0,
+  commercial: 1,
+  industrial: 2,
+};
+
+const sortBySectorOrder = (list) =>
+  [...list].sort((a, b) => {
+    const rankA = CATEGORY_ORDER[normCat(a.category)] ?? 99;
+    const rankB = CATEGORY_ORDER[normCat(b.category)] ?? 99;
+    return rankA - rankB;
+  });
+
 // ─── ProjectImage — always fills its container, never stretches ───────────────
 // Uses object-fit: cover so any image shape looks clean in the card.
 
@@ -291,9 +304,9 @@ function ProjectsSection({ projectData }) {
       ? allProjects.filter((p) => p._id !== featured._id)
       : allProjects;
 
-    if (activeFilter === 'All') return nonFeatured;
+    if (activeFilter === 'All') return sortBySectorOrder(nonFeatured);
 
-    if (activeFilter === 'Mega') return megaProjects;
+    if (activeFilter === 'Mega') return sortBySectorOrder(megaProjects);
 
     // Category filter — includes both regular and mega projects of that category
     return nonFeatured.filter((p) => normCat(p.category) === normCat(activeFilter));
@@ -307,7 +320,7 @@ function ProjectsSection({ projectData }) {
         <SectionHeading
           eyebrow="Projects"
           title="Solar projects delivered across sectors"
-          copy="Industrial, commercial, and residential installations designed for performance, reliability, and clean execution."
+          copy="Residential, commercial and industrial installations designed for performance, reliability and clean execution."
         />
 
         {/* Filter chips — desktop */}

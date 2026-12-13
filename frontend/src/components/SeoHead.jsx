@@ -6,22 +6,22 @@ const ROUTE_SEO = {
   '/': {
     title: 'Atish Renewables — Raise Your Green Energy | Solar EPC Solutions',
     description:
-      '"Switch to Solar. Power Your Future with Clean Energy." Turnkey industrial, commercial, and residential solar EPC engineering, 30-year ROI calculator, and site assessments in Vadodara, Gujarat.',
+      '"Switch to Solar. Power Your Future with Clean Energy." Turnkey residential, commercial and industrial solar EPC engineering, 30-year ROI calculator and site assessments in Vadodara, Gujarat.',
   },
   '/services': {
     title: 'Solar EPC Services | Atish Renewables',
     description:
-      'Turnkey solar EPC, feasibility studies, design engineering, procurement, construction management, and O&M services by Atish Renewables.',
+      'Turnkey solar EPC, feasibility studies, design engineering, procurement, construction management and O&M services by Atish Renewables.',
   },
   '/projects': {
     title: 'Solar Projects & Case Studies | Atish Renewables',
     description:
-      'Explore industrial, commercial, and residential solar power installations delivered by Atish Renewables across India.',
+      'Explore residential, commercial and industrial solar power installations delivered by Atish Renewables across India.',
   },
   '/calculator': {
     title: 'Solar Savings Calculator & ROI Report | Atish Renewables',
     description:
-      'Estimate recommended solar plant capacity, net cost, monthly/annual savings, payback period, and download a branded PDF report.',
+      'Estimate recommended solar plant capacity, net cost, monthly/annual savings, payback period and download a branded PDF report.',
   },
   '/contact': {
     title: 'Contact & Free Site Survey | Atish Renewables',
@@ -31,22 +31,22 @@ const ROUTE_SEO = {
   '/about': {
     title: 'About Us & Leadership | Atish Renewables',
     description:
-      'Learn about Atish Renewables, our 5+ years of EPC delivery, 500+ installations, and engineering leadership team.',
+      'Learn about Atish Renewables, our 5+ years of EPC delivery, 500+ installations and engineering leadership team.',
   },
   '/privacy-policy': {
     title: 'Privacy Policy | Atish Renewables',
     description:
-      'How Atish Renewables collects, stores, and processes inquiry and solar calculator information.',
+      'How Atish Renewables collects, stores and processes inquiry and solar calculator information.',
   },
   '/terms-and-conditions': {
     title: 'Terms & Conditions | Atish Renewables',
     description:
-      'Terms of website use, solar calculator estimate disclaimers, and service terms for Atish Renewables.',
+      'Terms of website use, solar calculator estimate disclaimers and service terms for Atish Renewables.',
   },
   '/disclaimer': {
     title: 'Disclaimer | Atish Renewables',
     description:
-      'Indicative solar calculator estimates, engineering survey requirements, and external link disclaimers.',
+      'Indicative solar calculator estimates, engineering survey requirements and external link disclaimers.',
   },
 };
 
@@ -79,7 +79,7 @@ export default function SeoHead() {
         ? 'Project Case Study | Atish Renewables'
         : 'Atish Renewables | Solar EPC Solutions',
       description:
-        'High-performance solar EPC engineering, commercial rooftops, and residential solar systems by Atish Renewables.',
+        'High-performance residential solar systems, commercial rooftops and industrial solar EPC engineering by Atish Renewables.',
     };
 
     const canonicalUrl = `${SITE_URL}${pathname === '/' ? '' : pathname}`;

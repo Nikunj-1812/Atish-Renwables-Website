@@ -14,7 +14,7 @@ function ServicesSection({ showExtras = true }) {
           <SectionHeading
             eyebrow="Services"
             title="Solar solutions built for every stage of your project"
-            copy="From industrial EPC to commercial rooftops and premium residential systems, the delivery model stays disciplined and repeatable."
+            copy="From premium residential systems to commercial rooftops and industrial EPC, the delivery model stays disciplined and repeatable."
           />
  
           <motion.div className="service-grid" variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }}>
@@ -50,7 +50,7 @@ function ServicesSection({ showExtras = true }) {
               <SectionHeading
                 eyebrow="Process"
                 title="A simple EPC flow that keeps the project moving"
-                copy="Every project follows the same sequence: plan carefully, execute cleanly, and support the system after handover."
+                copy="Every project follows the same sequence: plan carefully, execute cleanly and support the system after handover."
               />
 
               <motion.div className="process-grid" variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }}>
@@ -79,7 +79,7 @@ function ServicesSection({ showExtras = true }) {
               <SectionHeading
                 eyebrow="Why Atish"
                 title="What makes the delivery model different"
-                copy="The emphasis is not just on solar equipment. It is on engineering quality, execution discipline, and support that lasts."
+                copy="The emphasis is not just on solar equipment. It is on engineering quality, execution discipline and support that lasts."
               />
 
               <motion.div className="benefit-grid" variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }}>

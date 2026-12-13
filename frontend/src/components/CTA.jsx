@@ -85,7 +85,7 @@ export default function CTA() {
               <p className="cta__tagline">Raise Your Green Energy Today</p>
               <p className="cta__copy">
                 Join businesses and homeowners already lowering energy costs with reliable EPC delivery,
-                precision engineering, and a long-term support mindset.
+                precision engineering and a long-term support mindset.
               </p>
             </motion.div>
 

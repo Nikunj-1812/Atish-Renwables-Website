@@ -9,7 +9,7 @@ export default function TermsAndConditions() {
         <SectionHeading
           eyebrow="Legal"
           title="Terms & Conditions"
-          copy="Conditions governing website usage, solar calculator estimates, and project quotation inquiries."
+          copy="Conditions governing website usage, solar calculator estimates and project quotation inquiries."
         />
 
         <article className="panel" style={{ padding: '28px', display: 'grid', gap: '20px', lineHeight: 1.7 }}>
@@ -27,21 +27,21 @@ export default function TermsAndConditions() {
           <div>
             <h2 className="service-card__title">2. Solar Calculator Estimates &amp; Pricing Disclaimers</h2>
             <p className="text-muted">
-              All outputs from our Solar Savings Calculator and downloadable PDF assessment reports (including recommended plant size, cost, electricity savings, ROI, and payback period) are <strong>indicative only</strong> and based on standardized assumptions (such as 4.8 kWh/day generation per kW and ₹8.40/unit tariff). They do not constitute a binding commercial offer, financial guarantee, or subsidy commitment.
+              All outputs from our Solar Savings Calculator and downloadable PDF assessment reports (including recommended plant size, cost, electricity savings, ROI and payback period) are <strong>indicative only</strong> and based on standardized assumptions (such as 4.8 kWh/day generation per kW and ₹8.40/unit tariff). They do not constitute a binding commercial offer, financial guarantee, or subsidy commitment.
             </p>
           </div>
 
           <div>
             <h2 className="service-card__title">3. Quotations, Surveys &amp; Service Availability</h2>
             <p className="text-muted">
-              Final solar EPC quotations, equipment specifications, structural designs, and timelines are issued only after a physical site survey, shading analysis, and engineering review, and remain subject to component availability and applicable utility/DISCOM approvals.
+              Final solar EPC quotations, equipment specifications, structural designs and timelines are issued only after a physical site survey, shading analysis and engineering review and remain subject to component availability and applicable utility/DISCOM approvals.
             </p>
           </div>
 
           <div>
             <h2 className="service-card__title">4. Intellectual Property</h2>
             <p className="text-muted">
-              All brand marks, logos, text, graphics, downloadable brochures, and report layouts on this website belong to {BRAND_INFO.name} or its licensors and may not be reproduced commercially without prior written permission.
+              All brand marks, logos, text, graphics, downloadable brochures and report layouts on this website belong to {BRAND_INFO.name} or its licensors and may not be reproduced commercially without prior written permission.
             </p>
           </div>
 

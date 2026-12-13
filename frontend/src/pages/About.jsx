@@ -46,7 +46,7 @@ export default function About() {
       <HeroSection
         eyebrow="About"
         title="About Atish Renewables"
-        copy="A modern EPC team focused on sustainable solar delivery, long-term reliability, and practical engineering discipline."
+        copy="A modern EPC team focused on sustainable solar delivery, long-term reliability and practical engineering discipline."
         image={AboutImg}
         isHomePage={false}
       />

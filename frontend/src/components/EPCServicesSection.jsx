@@ -18,9 +18,9 @@ import { sectionMotion, staggerContainer, staggerItem } from '../utils/motion';
 const defaultEpcServices = [
   {
     id: 1,
-    title: 'Turnkey Solar EPC Services',
+    title: 'Rooftop & Ground-Mounted Solar Installations',
     description:
-      'Complete end-to-end solar power plant execution with integrated engineering, procurement, and commissioning for industrial, commercial, and residential projects.',
+      'High-efficiency rooftop and ground-mounted solar power systems engineered for residential, commercial and industrial sites with durable mounting and clean execution.',
     icon: Settings,
   },
   {
@@ -34,56 +34,56 @@ const defaultEpcServices = [
     id: 3,
     title: 'Solar Feasibility Study & Site Assessment',
     description:
-      'Comprehensive on-site evaluation covering solar potential, shading analysis, structural assessment, and economic viability for informed project planning.',
+      'Comprehensive on-site evaluation covering solar potential, shading analysis, structural assessment and economic viability for informed project planning.',
     icon: MapPin,
   },
   {
     id: 4,
     title: 'Solar Design and Engineering Services',
     description:
-      'Custom system design optimized for energy yield, grid compliance, and structural safety with detailed technical specifications and compliance documentation.',
+      'Custom system design optimized for energy yield, grid compliance and structural safety with detailed technical specifications and compliance documentation.',
     icon: PenTool,
   },
   {
     id: 5,
     title: 'Procurement Services',
     description:
-      'Strategic sourcing and procurement of quality solar equipment, inverters, balance-of-system components with supplier management and warranty coordination.',
+      'Strategic sourcing and procurement of quality solar modules, inverters and balance-of-system components with supplier management and warranty coordination.',
     icon: ShoppingCart,
   },
   {
     id: 6,
     title: 'Construction Management',
     description:
-      'Professional project management covering site coordination, quality assurance, safety protocols, and timely execution of installation and commissioning.',
+      'Professional project management covering site coordination, quality assurance, safety protocols and timely execution of installation and commissioning.',
     icon: Wrench,
   },
   {
     id: 7,
     title: 'Solar Plant Operation and Maintenance',
     description:
-      'Scheduled preventive maintenance, performance optimization, and corrective services to ensure peak system efficiency and longevity.',
+      'Scheduled preventive maintenance, performance optimization and corrective services to ensure peak system efficiency and longevity.',
     icon: CheckCircle2,
   },
   {
     id: 8,
     title: 'Solar Performance Monitoring and Reporting',
     description:
-      'Real-time monitoring dashboards, performance analytics, and detailed monthly/annual reports to track system health and energy production.',
+      'Real-time monitoring dashboards, performance analytics and detailed monthly/annual reports to track system health and energy production.',
     icon: BarChart3,
   },
   {
     id: 9,
     title: 'Training and Support',
     description:
-      'Comprehensive operator training, troubleshooting guides, technical support, and regular maintenance workshops for long-term system reliability.',
+      'Comprehensive operator training, troubleshooting guides, technical support and regular maintenance workshops for long-term system reliability.',
     icon: Users,
   },
   {
     id: 10,
     title: 'Customized Turnkey Solar Solutions',
     description:
-      'Tailored solar solutions designed to meet specific project requirements, regulatory compliance, and financial objectives for maximum ROI.',
+      'Tailored solar solutions designed to meet specific project requirements, regulatory compliance and financial objectives for maximum ROI.',
     icon: Cog,
   },
 ];
@@ -105,7 +105,7 @@ function EPCServicesSection({ servicesData }) {
         <SectionHeading
           eyebrow="Our Solutions"
           title="Our Solar EPC Services"
-          copy="End-to-end solar solutions designed for efficiency, reliability, and long-term performance."
+          copy="End-to-end solar solutions designed for efficiency, reliability and long-term performance."
         />
         <motion.div
           className="epc-services-grid"
@@ -126,7 +126,7 @@ function EPCServicesSection({ servicesData }) {
               </motion.article>
             );
           }) : (
-            <p style={{ margin: 0, color: 'var(--muted)' }}>No services found</p>
+            <p style={{ margin: 0, color: 'var(--muted)' }}>No services available at the moment.</p>
           )}
         </motion.div>
       </div>

@@ -1,7 +1,7 @@
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { pageMotion } from './utils/motion';
 import { useEffect, useState, Suspense, lazy } from 'react';
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import CTA from './components/CTA';
 import Footer from './components/Footer';
 import Navbar from './components/Navbar';
@@ -9,10 +9,10 @@ import Chatbot from './components/Chatbot';
 import ScrollToTop from './components/ScrollToTop';
 import SeoHead from './components/SeoHead';
 import Loader from './components/Loader';
-import Home from './pages/Home';
 import introLogo from './assets/mainlogo.webp';
 
 const pages = {
+  '/': () => import('./pages/Home'),
   '/services': () => import('./pages/Services'),
   '/projects': () => import('./pages/Projects'),
   '/calculator': () => import('./pages/Calculator'),
@@ -23,6 +23,7 @@ const pages = {
   '/disclaimer': () => import('./pages/Disclaimer'),
 };
 
+const Home = lazy(pages['/']);
 const Services = lazy(pages['/services']);
 const Projects = lazy(pages['/projects']);
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
@@ -32,6 +33,7 @@ const About = lazy(pages['/about']);
 const PrivacyPolicy = lazy(pages['/privacy-policy']);
 const TermsAndConditions = lazy(pages['/terms-and-conditions']);
 const Disclaimer = lazy(pages['/disclaimer']);
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 export const prefetchRoute = (path) => {
   if (pages[path]) {
@@ -156,7 +158,7 @@ export default function App() {
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
           <Route path="/disclaimer" element={<Disclaimer />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </MotionConfig>

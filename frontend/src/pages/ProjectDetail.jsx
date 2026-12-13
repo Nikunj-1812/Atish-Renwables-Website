@@ -7,7 +7,7 @@ import Button from '../components/Button';
 import { getProjectById } from '../utils/api';
 
 const fallbackCaseStudy =
-  'This project was delivered with a focus on clean execution, durable system design, and long-term energy yield. The final installation balanced engineering quality, site constraints, and operational reliability.';
+  'This project was delivered with a focus on clean execution, durable system design and long-term energy yield. The final installation balanced engineering quality, site constraints and operational reliability.';
 
 const formatCategory = (value = '') => String(value || '').charAt(0).toUpperCase() + String(value || '').slice(1);
 

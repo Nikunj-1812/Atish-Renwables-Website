@@ -10,9 +10,9 @@ export default function Home() {
   return (
     <>
       <HeroSection
-        eyebrow="Portfolio"
-        title={<>Switch to <span>Solar</span> &amp; save on electricity bills</>}
-        copy="Empowering homes, businesses, and industrial facilities with high-performance solar engineering, transparent delivery, and measurable returns."
+        eyebrow="Solar EPC Solutions"
+        title={<>Switch to <span>Solar</span> &amp; Save on Electricity Bills</>}
+        copy="Empowering homes, businesses and industrial facilities with high-performance solar engineering, transparent delivery and measurable returns."
         image={HomeImg}
         isHomePage={true}
         priority={true}

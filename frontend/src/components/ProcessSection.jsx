@@ -33,8 +33,8 @@ function ProcessSection() {
       <div className="container">
         <SectionHeading
           eyebrow="Process"
-          title="We Always Follow the Best Solar Ways"
-          copy="We follow a complete end-to-end solar approach from detailed planning and expert execution to ongoing support."
+          title="Our Proven Solar EPC Process"
+          copy="We follow a structured, end-to-end solar EPC process—from detailed site planning and expert execution to ongoing performance support."
         />
 
         <div className="process-rail-wrap">

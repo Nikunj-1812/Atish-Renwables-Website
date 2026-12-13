@@ -26,7 +26,7 @@ function TeamSection({ teamMembers }) {
         <SectionHeading
           eyebrow="Leadership"
           title="A small team with deep EPC execution experience"
-          copy="The company is led by specialists who understand design quality, delivery discipline, and what long-term support actually requires."
+          copy="The company is led by specialists who understand design quality, delivery discipline and what long-term support actually requires."
         />
 
         <motion.div

@@ -240,15 +240,21 @@ export default function Calculator() {
         if (field === "name") {
           if (!nameVal.trim()) errorsCheck.name = "Name is required.";
         }
-        if (field === 'phone') {
-          if (!phoneVal.trim()) errorsCheck.phone = 'Phone number is required.';
-          else if (!/^\+?[0-9\s-]{10,15}$/.test(phoneVal.trim())) errorsCheck.phone = 'Please enter a valid phone number.';
+        if (field === "phone") {
+          if (!phoneVal.trim()) errorsCheck.phone = "Phone number is required.";
+          else if (!/^\+?[0-9\s-]{10,15}$/.test(phoneVal.trim()))
+            errorsCheck.phone = "Please enter a valid phone number.";
         }
-        if (field === 'email') {
-          if (emailVal.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal.trim())) errorsCheck.email = 'Please enter a valid email address.';
+        if (field === "email") {
+          if (
+            emailVal.trim() &&
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal.trim())
+          )
+            errorsCheck.email = "Please enter a valid email address.";
         }
-        if (field === 'cityPincode') {
-          if (!cityVal.trim()) errorsCheck.cityPincode = 'City or pincode is required.';
+        if (field === "cityPincode") {
+          if (!cityVal.trim())
+            errorsCheck.cityPincode = "City or pincode is required.";
         }
 
         setErrors((prev) => ({ ...prev, [field]: errorsCheck[field] || "" }));
@@ -517,7 +523,7 @@ export default function Calculator() {
         <SectionHeading
           eyebrow="Calculator"
           title="Estimate your solar savings instantly"
-          copy="Enter your details below to calculate plant size, generation, financials and environmental offset metrics."
+          copy="Enter your details below to calculate plant size, generation, financials, and environmental offset metrics."
         />
 
         <AnimatePresence mode="wait">
@@ -683,7 +689,16 @@ export default function Calculator() {
 
                 {/* Contact Form Details */}
                 <form onSubmit={handleSubmit} noValidate>
-                  <p className="calc-contact-heading" style={{ fontSize: '0.92rem', fontWeight: 800, color: 'var(--primary-strong)' }}>Get a Free Site Survey &amp; Report</p>
+                  <p
+                    className="calc-contact-heading"
+                    style={{
+                      fontSize: "0.92rem",
+                      fontWeight: 800,
+                      color: "var(--primary-strong)",
+                    }}
+                  >
+                    Get a Free Site Survey &amp; Report
+                  </p>
                   <div className="calc-contact-grid">
                     <div className="field">
                       <label htmlFor="calcName" style={labelStyle}>
@@ -1019,7 +1034,7 @@ export default function Calculator() {
                       <p className="calc-disclaimer">
                         <Info size={13} aria-hidden="true" />
                         Estimates use ₹8.40/unit tariff. Full submission unlocks
-                        visual charts, payback tables and PDF options.
+                        visual charts, payback tables, and PDF options.
                       </p>
                     </motion.div>
                   ) : (
@@ -1150,7 +1165,7 @@ export default function Calculator() {
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 140px), 1fr))",
                   gap: 16,
                 }}
               >
@@ -1316,7 +1331,7 @@ export default function Calculator() {
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
                   gap: 24,
                   marginTop: 8,
                 }}
@@ -1748,7 +1763,7 @@ export default function Calculator() {
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
                   gap: 24,
                 }}
               >
@@ -1800,9 +1815,20 @@ export default function Calculator() {
                         {formatNum(results.co2ReductionKg, 0)} kg
                       </strong>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.88rem' }}>
-                      <span style={{ color: 'var(--muted)' }}>Equivalent Trees Planted:</span>
-                      <strong style={{ color: 'var(--fg)' }}>{formatNum(results.treesPlanted, 0)} Trees</strong>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        fontSize: "0.88rem",
+                      }}
+                    >
+                      <span style={{ color: "var(--muted)" }}>
+                        Equivalent Trees Planted:
+                      </span>
+                      <strong style={{ color: "var(--fg)" }}>
+                        {formatNum(results.treesPlanted, 0)} Trees
+                      </strong>
                     </div>
                     <div
                       style={{
@@ -1897,8 +1923,17 @@ export default function Calculator() {
                       />
                     </div>
 
-                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--muted)', lineHeight: 1.4 }}>
-                      Installing this system will displace carbon-intensive grid energy, reducing fossil-fuel consumption over its 30-year lifetime.
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: "0.78rem",
+                        color: "var(--muted)",
+                        lineHeight: 1.4,
+                      }}
+                    >
+                      Installing this system will displace carbon-intensive grid
+                      energy, reducing fossil-fuel consumption over its 30-year
+                      lifetime.
                     </p>
                   </div>
                 </div>
@@ -2033,24 +2068,34 @@ export default function Calculator() {
                 <span>
                   Indicative estimates based on standardized generation
                   assumptions (4.8 kWh/kW/day, ₹8.40/unit tariff, 30-year
-                  horizon). Actual pricing, savings and subsidies depend on
+                  horizon). Actual pricing, savings, and subsidies depend on
                   physical site survey, roof structure, shading, utility
-                  tariffs and equipment selection.
+                  tariffs, and equipment selection.
                 </span>
               </p>
 
               {/* Email & PDF Feedback Alerts */}
               {(emailSent || emailError || pdfError) && (
-                <div role="status" style={{
-                  padding: '12px 16px',
-                  borderRadius: 'var(--r-md)',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  background: emailSent && !emailError && !pdfError ? 'rgba(37, 211, 102, 0.08)' : 'rgba(225, 29, 72, 0.08)',
-                  color: emailSent && !emailError && !pdfError ? '#12b04a' : '#e11d48',
-                  border: `1.5px solid ${emailSent && !emailError && !pdfError ? 'rgba(37, 211, 102, 0.25)' : 'rgba(225, 29, 72, 0.25)'}`,
-                }}>
-                  {emailSent && 'Your solar assessment report has been sent to your email address.'}
+                <div
+                  role="status"
+                  style={{
+                    padding: "12px 16px",
+                    borderRadius: "var(--r-md)",
+                    fontSize: "0.85rem",
+                    fontWeight: 600,
+                    background:
+                      emailSent && !emailError && !pdfError
+                        ? "rgba(37, 211, 102, 0.08)"
+                        : "rgba(225, 29, 72, 0.08)",
+                    color:
+                      emailSent && !emailError && !pdfError
+                        ? "#12b04a"
+                        : "#e11d48",
+                    border: `1.5px solid ${emailSent && !emailError && !pdfError ? "rgba(37, 211, 102, 0.25)" : "rgba(225, 29, 72, 0.25)"}`,
+                  }}
+                >
+                  {emailSent &&
+                    "Your solar assessment report has been sent to your email address."}
                   {emailError && `Failed to email report: ${emailError}`}
                   {pdfError && `Failed to download PDF: ${pdfError}`}
                 </div>

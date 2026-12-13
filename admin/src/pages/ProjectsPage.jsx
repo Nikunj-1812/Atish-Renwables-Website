@@ -13,7 +13,7 @@ const initialForm = {
   location: "",
   city: "",
   district: "",
-  category: "industrial",
+  category: "residential",
   systemSizeKw: "",
   description: "",
   caseStudy: "",
@@ -93,7 +93,7 @@ export default function ProjectsPage() {
       location: project.location || "",
       city: project.city || "",
       district: project.district || "",
-      category: project.category || "industrial",
+      category: project.category || "residential",
       systemSizeKw: project.systemSizeKw ?? "",
       description: project.description || "",
       caseStudy: project.caseStudy || "",
@@ -615,9 +615,9 @@ export default function ProjectsPage() {
                     className="rounded-xl border border-slate-200 px-3 py-2 focus:border-brand-500 focus:outline-none"
                     required
                   >
-                    <option value="industrial">Industrial</option>
-                    <option value="commercial">Commercial</option>
                     <option value="residential">Residential</option>
+                    <option value="commercial">Commercial</option>
+                    <option value="industrial">Industrial</option>
                   </select>
                 </label>
                 <label className="grid gap-1 text-sm font-medium text-slate-700">

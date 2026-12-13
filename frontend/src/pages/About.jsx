@@ -2,13 +2,20 @@ import { useCallback, useEffect, useState } from 'react';
 import HeroSection from '../components/HeroSection';
 import AboutSection from '../components/AboutSection';
 import TeamSection from '../components/TeamSection';
-import { SkeletonCardGrid } from '../components/Skeleton';
+import Loader from '../components/Loader';
 import AboutImg from '../assets/About.png';
 import { getTeam } from '../utils/api';
 
 export default function About() {
-  const [teamMembers, setTeamMembers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [teamMembers, setTeamMembers] = useState(() => {
+    try {
+      const cached = localStorage.getItem('atish_team');
+      return cached ? JSON.parse(cached) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [loading, setLoading] = useState(() => teamMembers.length === 0);
   const [errorMsg, setErrorMsg] = useState('');
 
   const loadTeam = useCallback(async () => {
@@ -18,6 +25,11 @@ export default function About() {
       if (response.success) {
         const teamData = response?.data?.teamMembers || response?.teamMembers || [];
         setTeamMembers(teamData);
+        try {
+          localStorage.setItem('atish_team', JSON.stringify(teamData));
+        } catch {
+          // ignore storage quota errors
+        }
       } else {
         setErrorMsg(response.error || 'Unable to load leadership profiles right now.');
       }
@@ -51,8 +63,12 @@ export default function About() {
         isHomePage={false}
       />
       <AboutSection />
-      {loading ? (
-        <SkeletonCardGrid count={3} columnsClass="team-grid" />
+      {loading && teamMembers.length === 0 ? (
+        <section className="section">
+          <div className="container">
+            <Loader label="Loading leadership team..." />
+          </div>
+        </section>
       ) : errorMsg && teamMembers.length === 0 ? (
         <section className="section">
           <div className="container" style={{ textAlign: 'center', display: 'grid', gap: 12, justifyItems: 'center' }}>
